@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Athos</title>
+<meta name="claude:search" content="Athos, una plataforma que conecta a clientes con prestadores de servicios para el hogar como plomeros, gasistas, electricistas o jardineros. Los clientes publican lo que necesitan, los prestadores ofertan, la plataforma rankea las ofertas y el pago se hace dentro del sitio con una comisión. Estilo marketplace tipo Mercado Libre, con diseño moderno en blanco, azul eléctrico y acentos coral.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Marck+Script&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f9,#0b0e17);--card:light-dark(#ffffff,#141927);--soft:light-dark(#eef0f6,#1c2234);
+--ink:light-dark(#0f1424,#eef1f8);--mute:light-dark(#646c82,#98a1b8);--line:light-dark(#e6e8ef,#262d42);
+--blue:#3157ff;--blue2:light-dark(#e9eeff,#1d2650);--orange:#ff6b3d;--ok:light-dark(#0f8a4b,#4fd18b);--okbg:light-dark(#e3f6ec,#11301f);
+--sh:0 1px 2px light-dark(#10182810,#0006),0 10px 30px light-dark(#1018280d,#0005)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:800;line-height:1.1;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px}h3{font-size:18px}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--soft);color:var(--ink);transition:transform .15s,background .15s}
+button:active{transform:scale(.97)}
+button.pri{background:var(--orange);color:#fff}button.blue{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid transparent;border-radius:12px;background:var(--soft);color:var(--ink);min-height:46px}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);background:var(--card);outline:0}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px;color:var(--mute)}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.bar{max-width:1240px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.logo{font-family:"Marck Script",cursive;font-weight:400;font-size:40px;line-height:1;color:#4cc3f5;letter-spacing:0;display:flex;align-items:center;gap:10px}
+.logo svg{width:52px;height:52px;flex:none;filter:drop-shadow(0 2px 6px #10182822)}
+nav{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:999px;overflow-x:auto;flex:0 1 auto;margin-inline:auto}
+nav button{background:none;color:var(--mute);padding:8px 16px;min-height:38px;flex:none;font-size:14px}
+nav button[aria-current=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.who{display:flex;gap:8px;align-items:center}
+.who select{width:auto;max-width:220px;border-radius:999px;font-weight:700;font-size:15px}
+.who button{background:var(--ink);color:var(--bg);font-size:14px}.who button.ghost{background:var(--soft);color:var(--ink)}.who .me{font-weight:800;font-size:15px}
+body.busy{cursor:progress}body.busy main{opacity:.7;transition:opacity .2s}
+.hello{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;margin-bottom:24px}
+.hello p{margin:0;color:var(--mute)}
+main{max-width:1240px;margin:auto;padding:32px 20px 60px}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}nav{order:3;margin:0;width:100%}}
+.card{background:var(--card);border-radius:20px;padding:24px;box-shadow:var(--sh)}
+.grid>.card:first-child{position:sticky;top:96px}
+@media(max-width:900px){.grid>.card:first-child{position:static}}
+.stack>*+*{margin-top:16px}
+.muted{color:var(--mute);font-size:14px}
+.pill{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--ink)}
+.pill.o{background:color-mix(in srgb,var(--orange) 15%,transparent);color:var(--orange)}.pill.g{background:var(--okbg);color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.sp{flex:1}
+.stars{color:#ffb020;letter-spacing:1px}
+.offer{background:var(--bg);border-radius:16px;padding:16px;display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:6px 14px;align-items:center;border:1.5px solid transparent}
+.offer.best{border-color:var(--orange);background:color-mix(in srgb,var(--orange) 5%,var(--card))}
+.av{width:46px;height:46px;border-radius:14px;color:#fff;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--blue)}
+.price{font-weight:800;font-size:22px;letter-spacing:-.02em;text-align:end}
+.offer .act{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;width:110px}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--orange))}
+.detect{margin-top:10px;font-size:14px;min-height:22px;color:var(--blue);font-weight:600}
+.big{font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.03em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px}
+table{width:100%;border-collapse:collapse}th,td{text-align:start;padding:12px 8px;border-bottom:1px solid var(--line)}th{font-size:13px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{margin:0;font-weight:600;color:var(--ink);display:flex;gap:6px;align-items:center;background:var(--soft);border-radius:99px;padding:8px 14px;cursor:pointer;font-size:14px}
+.chips label:has(input:checked){background:var(--blue);color:#fff}
+.chips input{position:absolute;opacity:0;width:1px}
+dialog{border:0;border-radius:24px;padding:0;max-width:480px;width:calc(100% - 32px);background:var(--card);color:var(--ink);box-shadow:0 30px 80px #0005}
+dialog::backdrop{background:#0b0e17aa;backdrop-filter:blur(4px)}
+dialog form{padding:28px}
+.sum{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:16px 0;font-size:15px;background:var(--soft);border-radius:16px;padding:16px}
+.sum b{text-align:end}.sum .tot{border-top:1px solid var(--line);padding-top:10px;font-weight:800;font-size:17px}
+.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.methods label{margin:0;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px;text-align:center;cursor:pointer;font-weight:700;color:var(--ink);font-size:14px}
+.methods input{position:absolute;opacity:0;width:1px}
+.methods label:has(input:checked){border-color:var(--blue);background:var(--blue2)}
+.rate{display:flex;gap:4px}.rate button{font-size:30px;background:none;color:var(--line);padding:2px 6px}.rate button.on{color:#ffb020}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:14px 20px;border-radius:999px;font-weight:700;display:none;max-width:90vw;box-shadow:0 10px 30px #0004;z-index:9}
+.empty{padding:32px;text-align:center;color:var(--mute);background:var(--card);border-radius:20px;border:2px dashed var(--line)}
+.flow{list-style:none;counter-reset:f;padding:0;margin:16px 0 0}.flow li{counter-increment:f;position:relative;padding:0 0 18px 28px;border-left:2px solid var(--line);margin-left:14px}.flow li:last-child{border-color:transparent}
+.flow li::before{content:counter(f);position:absolute;left:-15px;top:-2px;width:28px;height:28px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.split{display:flex;height:44px;border-radius:12px;overflow:hidden;margin:12px 0;color:#fff;font-weight:700}.split div{display:flex;align-items:center;padding-left:14px;white-space:nowrap}.split div+div{min-width:10px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;color:var(--ink);font-size:14px}.chk input{width:22px;height:22px;min-height:0;accent-color:var(--blue)}
+.rep{border-radius:14px;padding:12px 14px;background:var(--blue2);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:14px}.rep.bad{background:color-mix(in srgb,var(--orange) 12%,var(--card))}
+@media(max-width:600px){table{font-size:13px}.stack2 thead{display:none}.stack2 tr{display:grid;padding-block:10px}.stack2 td{border:0;padding:3px 0}.offer{grid-template-columns:46px minmax(0,1fr)}.price{grid-column:2;text-align:start}}
+.vstep{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:14px 16px}.vstep.ok{background:var(--okbg)}
+.up{margin:0;display:inline-flex;align-items:center;min-height:44px;padding:10px 18px;border-radius:999px;background:var(--blue);color:#fff;font-weight:700;font-size:15px;cursor:pointer}.up input{position:absolute;opacity:0;width:1px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap}.thumbs img{width:88px;height:88px;object-fit:cover;border-radius:12px}
+#dChat{max-width:560px}.chatlog{max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0;padding:4px}
+.msg{max-width:80%;padding:10px 14px;border-radius:18px;background:var(--soft);align-self:flex-start;overflow-wrap:anywhere}.msg.me{align-self:flex-end;background:var(--blue);color:#fff}.msg img{max-width:100%;border-radius:10px;display:block;margin-top:6px}
+.chatin #chatTxt{flex:1 1 180px}.up.sm{padding:10px 16px;background:var(--soft);color:var(--ink)}
+.sig{margin:0;padding-left:20px;color:var(--ink)}.sig li{margin:2px 0}
+.qbox{background:var(--blue2);border-radius:16px;padding:16px;margin-top:14px}.qbox label{color:var(--ink)}.qbox input,.qbox select{background:var(--card)}
+input.auto{border-color:var(--ok)}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0}.ficha div{background:var(--soft);border-radius:12px;padding:8px 12px}.ficha dt{font-size:12px;color:var(--mute)}.ficha dd{margin:0;font-weight:700;font-size:14px}
+button.link{background:none;color:var(--mute);font-weight:600;font-size:13px;padding:6px 8px;min-height:36px;text-decoration:underline}
+.land{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--card);border-radius:24px;padding:clamp(24px,5vw,56px);box-shadow:var(--sh)}
+.land h1{font-size:clamp(32px,5vw,52px)}.land p{color:var(--mute);font-size:18px;max-width:46ch}.landlogo svg{width:100%;max-width:340px;height:auto;display:block;margin:auto}
+@media(max-width:760px){.land{grid-template-columns:minmax(0,1fr)}.landlogo{order:-1}.landlogo svg{max-width:200px}}
+button.danger{background:#e8453c;color:#fff}
+.thumbs.mini{margin-top:6px}.thumbs.mini img{width:40px;height:40px;border-radius:8px}
+.modl{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}.modl li{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;font-weight:600;font-size:15px}.modl .st{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--line);font-size:13px;flex:none}.modl li.ok .st{background:var(--okbg);color:var(--ok)}.modl li.bad .st{background:#e8453c;color:#fff}
+.agenda{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:var(--soft);border-radius:14px;padding:12px 14px;font-size:14px}.agenda.ok{background:var(--okbg)}.agenda.rem{background:color-mix(in srgb,var(--orange) 14%,var(--card))}
+.ref{margin-top:10px;background:var(--okbg);border-radius:12px;padding:10px 14px;font-size:14px}
+.svc{display:grid;gap:8px;margin-top:8px}.svc label{margin:0;display:flex;gap:10px;align-items:flex-start;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px;color:var(--ink);font-weight:600;cursor:pointer}.svc label:has(input:checked){border-color:var(--blue);background:var(--blue2)}.svc input{width:20px;min-height:0;margin-top:3px;accent-color:var(--blue)}.svc small{display:block;color:var(--mute);font-weight:500}
+.ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ab b{font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="bar">
+  <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><mask id="lwhd" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><rect x="22.5" y="47.3" width="7" height="5.4" fill="#000"/><rect x="70.5" y="47.3" width="7" height="5.4" fill="#000"/></mask></defs><path d="M28 12 H72 A18 18 0 0 1 90 30 V56 A18 18 0 0 1 72 74 H38 L20 89 V72 A18 18 0 0 1 10 56 V30 A18 18 0 0 1 28 12 Z" fill="#4cc3f5"/><path d="M33 64 L50 23 L67 64" fill="none" stroke="#fff" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/><g fill="#1b2f4b" mask="url(#lwhd)"><rect x="35" y="46.6" width="30" height="6.8" rx="3.4"/><circle cx="31" cy="50" r="7.6"/><circle cx="69" cy="50" r="7.6"/></g></svg>Athos</div>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <div class="who" id="who"></div>
+ </div>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="dUser"><form method="dialog" id="fUser">
+ <h2>Crear tu cuenta</h2>
+ <label for="uNombre">Nombre y apellido</label><input id="uNombre" required autocomplete="name">
+ <label for="uEmail">Email</label><input id="uEmail" type="email" required autocomplete="email">
+ <label for="uPass">Contraseña (mínimo 8 caracteres)</label><input id="uPass" type="password" required minlength="8" autocomplete="new-password">
+ <label for="uTipo">Tipo de cuenta</label>
+ <select id="uTipo"><option value="cliente">Cliente: necesito servicios</option><option value="prestador">Prestador: ofrezco servicios</option></select>
+ <label for="uZona">Zona</label><select id="uZona"></select>
+ <div id="uOficiosBox" hidden><label>Oficios que ofrecés</label><div class="chips" id="uOficios"></div></div>
+ <div class="row" style="margin-top:20px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Crear cuenta</button></div>
+</form></dialog>
+
+<dialog id="dLogin"><form method="dialog" id="fLogin">
+ <h2>Entrar a Athos</h2>
+ <label for="lEmail">Email</label><input id="lEmail" type="email" autocomplete="email">
+ <label for="lPass">Contraseña</label><input id="lPass" type="password" autocomplete="current-password">
+ <p class="muted">Para probar sin crear cuenta, elegí un usuario de muestra en "Probar como…" arriba.</p>
+ <div class="row" style="margin-top:12px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Entrar</button></div>
+</form></dialog>
+
+<dialog id="dPay"><form method="dialog" id="fPay">
+ <h2>Contratar y pagar</h2>
+ <p class="muted" id="payWho"></p>
+ <div class="sum" id="paySum"></div>
+ <label>Medio de pago</label>
+ <div class="methods">
+  <label><input type="radio" name="met" value="Tarjeta" checked>Tarjeta</label>
+  <label><input type="radio" name="met" value="Billetera virtual">Billetera</label>
+  <label><input type="radio" name="met" value="Transferencia">Transferencia</label>
+ </div>
+ <label for="payWhen">¿Cuándo querés la visita?</label><input id="payWhen" type="datetime-local">
+ <p class="muted" style="margin:6px 0 0">El prestador confirma el horario o te propone otro. A los dos les llega un recordatorio el día anterior.</p>
+ <p class="muted">Pago protegido: Athos retiene el dinero y se lo libera al prestador cuando confirmás que el trabajo quedó terminado. En este demo el pago es simulado.</p>
+ <div class="row"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok" id="payBtn">Pagar</button></div>
+</form></dialog>
+
+<dialog id="dCli"><form method="dialog" id="fCli">
+ <h2>Calificá al cliente</h2>
+ <p class="muted" id="cliWho"></p>
+ <div class="rate" id="cliStars"></div>
+ <label class="chk"><input type="checkbox" id="cPrec" checked> La publicación coincidía con el trabajo real</label>
+ <label class="chk"><input type="checkbox" id="cTrato" checked> Buen trato, estuvo en el horario acordado</label>
+ <label for="cComent">Comentario (solo lo ven Athos y otros prestadores)</label><textarea id="cComent" placeholder="Ej: dijo 10 x 5 m y eran 20 x 10 m"></textarea>
+ <div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Enviar calificación</button></div>
+</form></dialog>
+
+<dialog id="dVer"><form method="dialog" id="fVer">
+ <div class="row"><h2>Verificá tu identidad</h2><span class="sp"></span><button type="button" data-close>Más tarde</button></div>
+ <p class="muted">Es tu primera oferta: antes de enviarla verificamos que seas vos. Lo hace Didit en unos 2 minutos. Tu oferta queda guardada y se envía sola al terminar. En este demo cada paso se simula.</p>
+ <div id="verBody" class="stack"></div>
+</form></dialog>
+
+<dialog id="dChat"><form method="dialog" id="fChat">
+ <div class="row"><h2 id="chatTitle">Chat</h2><span class="sp"></span><button type="button" data-close>Cerrar</button></div>
+ <p class="muted" id="chatNote"></p>
+ <div id="chatLog" class="chatlog" aria-live="polite"></div>
+ <div class="row chatin"><label class="up sm" for="chatImg">Foto<input type="file" accept="image/*" id="chatImg"></label><input id="chatTxt" placeholder="Escribí un mensaje" autocomplete="off"><button class="pri" value="send">Enviar</button></div>
+ <div id="chatPrev" class="thumbs"></div>
+ <p class="muted" style="margin:8px 0 0">Las fotos del chat solo las ven vos y la otra persona. No se publican en ninguna red ni sitio público.</p>
+</form></dialog>
+
+<dialog id="dInc"><form method="dialog" id="fInc">
+ <h2>Reportar un problema de seguridad</h2>
+ <p class="muted" id="incWho"></p>
+ <label for="incTipo">¿Qué pasó?</label>
+ <select id="incTipo"><option>Intento de robo o agresión</option><option>Pedido falso o dirección inexistente</option><option>Amenazas o maltrato</option><option>Otro</option></select>
+ <label for="incTxt">Contanos brevemente (opcional)</label><textarea id="incTxt"></textarea>
+ <p class="muted">El reporte es confidencial. Lo ve solo el equipo de Athos y sirve para alertar a los operadores sobre esa zona.</p>
+ <div class="row"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Enviar reporte</button></div>
+</form></dialog>
+
+<dialog id="dPort"><form method="dialog" id="fPort">
+ <h2>Fotos del trabajo terminado</h2>
+ <p class="muted" id="portWho"></p>
+ <label for="portFiles">Elegí hasta 4 fotos</label><input id="portFiles" type="file" accept="image/*" multiple>
+ <div id="portPrev" class="thumbs" style="margin-top:10px"></div>
+ <label class="chk"><input type="checkbox" id="portOk1"> Confirmo que en las fotos no se ven caras, la dirección, patentes ni datos personales</label>
+ <p class="muted">Antes de aparecer en tu perfil dentro de Athos, el cliente tiene que autorizarlas. Si no autoriza, no se publican. Nunca se comparten en redes ni sitios públicos.</p>
+ <div class="row"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Pedir permiso al cliente</button></div>
+</form></dialog>
+
+<dialog id="dMod"><div style="padding:28px">
+ <h2 id="modTitle">Revisando tus fotos</h2>
+ <p class="muted">Antes de subir cualquier foto, Athos la revisa automáticamente por seguridad y privacidad, con Google Cloud Vision (simulado en este demo).</p>
+ <ul id="modList" class="modl"></ul>
+ <div id="modMsg"></div>
+</div></dialog>
+
+<dialog id="dVis"><form method="dialog" id="fVis">
+ <h2 id="visTitle">Elegí el horario de la visita</h2>
+ <p class="muted" id="visWho"></p>
+ <label for="visWhen">Día y hora</label><input id="visWhen" type="datetime-local">
+ <p class="muted">La otra persona tiene que aceptarlo. Les llega un recordatorio a los dos el día anterior.</p>
+ <div class="row"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok" id="visBtn">Proponer horario</button></div>
+</form></dialog>
+
+<dialog id="dFin"><form method="dialog" id="fFin">
+ <h2>Terminar el trabajo</h2>
+ <p class="muted" id="finWho"></p>
+ <div class="ab"><div><label for="finAntes">Fotos del antes</label><input id="finAntes" type="file" accept="image/*" multiple><div id="finPrevA" class="thumbs" style="margin-top:8px"></div></div>
+ <div><label for="finDesp">Fotos del después</label><input id="finDesp" type="file" accept="image/*" multiple><div id="finPrevD" class="thumbs" style="margin-top:8px"></div></div></div>
+ <p class="muted">Son obligatorias: al menos una de cada una. Solo las ven el cliente y Athos, y sirven como prueba si hay un reclamo. Que no se vean caras ni datos personales.</p>
+ <div class="row"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Marcar como terminado</button></div>
+</form></dialog>
+
+<dialog id="dRate"><form method="dialog" id="fRate">
+ <h2>¿Cómo trabajó?</h2>
+ <p class="muted" id="rateWho"></p>
+ <div class="rate" id="rateStars"></div>
+ <label for="rComent">Comentario (opcional)</label><textarea id="rComent"></textarea>
+ <div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Confirmar y liberar pago</button></div>
+</form></dialog>
+
+<script src="supabase.js"></script>
+<script>
+{
+const COM=0.01,PASA=0.05; // PASA: costo estimado de la pasarela para el demo, se suma al precio
+// Preguntas guiadas por rubro: lo que el prestador necesita para presupuestar
+const Q={
+ "Jardinería":{foto:"req",fotoTxt:"una foto del patio o jardín",q:[["Medidas del terreno (metros, ancho x largo)","text",1,"Ej: 10 x 20","medidas"],["Altura del pasto","sel",1,["Bajo, corte de mantenimiento","Medio","Alto, hace meses que no se corta"]],["¿Hay que llevarse el pasto cortado?","sel",0,["Sí","No"]],["¿Hay canteros, árboles o desniveles?","text",0,"Ej: dos canteros y un árbol grande"]]},
+ "Plomero":{foto:"rec",fotoTxt:"una foto de la pérdida o del lugar",q:[["¿Qué pasa?","sel",1,["Pérdida de agua","Algo tapado","Instalación nueva","Cambiar grifería o artefacto","Otro"]],["¿Dónde?","sel",1,["Baño","Cocina","Lavadero","Exterior","Varios lugares"]],["¿Está saliendo agua ahora?","sel",1,["Sí","No"]]]},
+ "Gasista":{foto:"rec",fotoTxt:"una foto del artefacto y su chapa con la marca",q:[["¿Qué artefacto?","sel",1,["Calefón","Termotanque","Cocina u horno","Estufa","Caldera","Cañería"]],["¿Hay olor a gas?","sel",1,["Sí","No"]],["Marca y antigüedad aproximada","text",0,"Ej: Orbis, unos 10 años"]]},
+ "Electricista":{foto:"rec",fotoTxt:"una foto del tablero",q:[["¿Qué pasa?","sel",1,["Salta la térmica o el disyuntor","Sin luz en una parte","Instalación nueva","Enchufes o tomas","Otro"]],["¿Cuántos ambientes tiene la casa?","text",1,"Ej: 3","num"],["¿Tiene disyuntor?","sel",0,["Sí","No","No sé"]]]},
+ "Techista":{foto:"req",fotoTxt:"una foto del techo o de la mancha de humedad",q:[["Tipo de techo","sel",1,["Losa","Chapa","Tejas","Otro"]],["Superficie aproximada (m²)","text",1,"Ej: 40","num"],["¿Se puede subir fácil al techo?","sel",0,["Sí, hay escalera fija","Hace falta escalera larga","No sé"]]]},
+ "Albañil":{foto:"req",fotoTxt:"una foto de la pared o la zona a arreglar",q:[["¿Qué hay que hacer?","sel",1,["Arreglar una grieta","Humedad","Revoque","Construir algo nuevo","Otro"]],["Medidas aproximadas (m²)","text",1,"Ej: 3 x 2,5","medidas"],["¿Es interior o exterior?","sel",1,["Interior","Exterior"]]]},
+ "Pintor":{foto:"req",fotoTxt:"una foto de lo que hay que pintar",q:[["¿Qué hay que pintar?","sel",1,["Interior","Exterior","Rejas o aberturas"]],["Cantidad de ambientes o m²","text",1,"Ej: 2 ambientes o 60 m²","medidas"],["¿Hay humedad o grietas?","sel",1,["Sí","No"]],["¿Ponés vos la pintura?","sel",0,["Sí","No, que la traiga el pintor"]]]},
+ "Cerrajero":{foto:"rec",fotoTxt:"una foto de la cerradura",q:[["¿Qué necesitás?","sel",1,["Me quedé afuera","Cambiar cerradura","Copiar llaves","Otro"]],["Tipo de puerta","sel",1,["Madera","Metal","Blindada","Auto"]]]},
+ "Técnico de aire":{foto:"rec",fotoTxt:"una foto del equipo y su etiqueta",q:[["Tipo de equipo","sel",1,["Split","Ventana","Central","Portátil"]],["¿Qué pasa?","sel",1,["No enfría","Pierde agua","Hace ruido","Instalación nueva","Service"]],["Frigorías o marca","text",0,"Ej: 3000 frigorías, BGH"]]}
+};
+const MEDRE=/(\d+[.,]?\d*)\s*(x|por)\s*(\d+[.,]?\d*)\s*(m|mts|metros)?/i;
+function drawQ(){const c=$("pCat").value,cfg=Q[c],box=$("pQ");if(!box)return;
+ if(!cfg){box.innerHTML="";return}
+ const old={};box.querySelectorAll("[data-q]").forEach(el=>old[el.dataset.q]=el.value);
+ box.innerHTML=`<div class="qbox"><b>Para que te presupuesten bien (${esc(c)})</b><div class="muted">Esto es lo que más le sirve al prestador. Lo marcado con * es necesario.</div>
+ ${cfg.q.map(([l,t,req,opt],i)=>`<label for="q${i}">${esc(l)}${req?" *":""}</label>${t==="sel"?`<select id="q${i}" data-q="${i}"><option value="">Elegí una opción</option>${opt.map(o=>`<option>${esc(o)}</option>`).join("")}</select>`:`<input id="q${i}" data-q="${i}" placeholder="${esc(opt)}"${t==="num"?' inputmode="numeric"':""}>`}`).join("")}
+ <div class="muted" style="margin-top:10px">Foto: ${cfg.foto==="req"?"necesaria":"recomendada"}, ${esc(cfg.fotoTxt)}.</div>
+ <div id="gasWarn"></div></div>`;
+ Object.entries(old).forEach(([k,v])=>{const el=box.querySelector(`[data-q="${k}"]`);if(el&&v&&[...(el.options||[{value:v}])].some(o=>o.value===v||el.tagName==="INPUT"))el.value=v});
+ autoFill();drawExtra()}
+function autoFill(){const c=$("pCat")?.value,cfg=Q[c];if(!cfg)return;const txt=$("pTit").value+" "+$("pDesc").value,m=txt.match(MEDRE);
+ cfg.q.forEach(([l,t,req,opt,kind],i)=>{const el=$("q"+i);if(el&&kind==="medidas"&&m&&!el.value){el.value=`${m[1]} x ${m[3]}`;el.classList.add("auto")}});
+ const g=cfg.q.findIndex(x=>x[0]==="¿Hay olor a gas?");const w=$("gasWarn");if(w)w.innerHTML=g>=0&&$("q"+g)?.value==="Sí"?`<div class="rep bad" style="margin-top:10px"><span><b>Importante:</b> cerrá la llave de paso, ventilá y no prendas luces ni fuego. Si el olor es fuerte, llamá ya a la emergencia de tu distribuidora de gas.</span></div>`:""}
+function drawExtra(){const c=$("pCat")?.value,z=$("pZona")?.value,m=$("pModo")?.value;if(!c)return;
+ const rf=(S.ref||[]).find(x=>x.rubro===c&&x.zona===z&&x.n>=3)||(S.ref||[]).find(x=>x.rubro===c&&x.zona==null);
+ $("pRef").innerHTML=rf&&m!=="fijo"?`<div class="ref">Precio de referencia para <b>${esc(c)}</b>${rf.zona?` en ${esc(rf.zona)}`:""}: entre <b>${money(rf.p25)}</b> y <b>${money(rf.p75)}</b>. Sale de ${rf.n} trabajo${rf.n>1?"s":""} pagado${rf.n>1?"s":""} por Athos.</div>`:"";
+ const box=$("pFijo");if(!box)return;$("pModoTxt").hidden=m==="fijo";
+ if(m!=="fijo"){box.innerHTML="";return}
+ const l=(S.cat||[]).filter(x=>x.rubro===c);const was=box.querySelector("input:checked")?.value;
+ box.innerHTML=l.length?`<div class="svc">${l.map(x=>`<label><input type="radio" name="svc" value="${esc(x.id)}"${x.id===was||l.length===1?" checked":""}><span>${esc(x.nombre)} · <b>${money(x.precio)}</b><small>${esc(x.detalle||"")}</small></span></label>`).join("")}</div>
+  <label for="pMet">Medio de pago</label><select id="pMet"><option>Tarjeta</option><option>Billetera virtual</option><option>Transferencia</option></select>
+  <p class="muted" style="margin:6px 0 0">Se cobra al reservar y Athos lo retiene hasta que confirmes el trabajo. Más el costo del medio de pago. En esta versión el pago es simulado.</p>`
+  :`<div class="rep bad" style="margin-top:10px"><span>Todavía no hay servicios a precio fijo de ${esc(c)}. Elegí licitación o subasta.</span></div>`}
+function missing(){const c=$("pCat").value,cfg=Q[c];if(!cfg)return[];const miss=[];
+ cfg.q.forEach(([l,t,req],i)=>{if(req&&!$("q"+i)?.value.trim())miss.push(l)});
+ if(cfg.foto==="req"&&!($("pFotos").files||[]).length)miss.push("Foto: "+cfg.fotoTxt);
+ if(!$("pDir").value.trim())miss.push("Dirección");return miss}
+const MATR=["Gasista","Electricista"];
+const OFICIOS=["Plomero","Gasista","Electricista","Jardinería","Techista","Albañil","Pintor","Cerrajero","Técnico de aire"];
+const ZONAS=["Palermo","Belgrano","Caballito","San Isidro","Tigre","Pilar","Quilmes","Lanús","La Plata"];
+const KW=[["Gasista",/gas|estufa|calef[oó]n|termotanque|horno|anafe/i],["Plomero",/ca[ñn]o|canilla|inodoro|agua|p[eé]rdida|desag|cloaca|plomer|ba[ñn]o|grifer/i],["Electricista",/luz|enchufe|cable|tablero|el[eé]ctric|t[eé]rmica|disyuntor|l[aá]mpara/i],["Jardinería",/pasto|jard[ií]n|c[eé]sped|poda|cerco|[aá]rbol|parque/i],["Techista",/techo|gotera|membrana|teja|filtraci/i],["Albañil",/pared|revoque|grieta|humedad|alba[ñn]il|ladrillo|contrapiso/i],["Pintor",/pint|empapel|enduido/i],["Cerrajero",/llave|cerradura|cerraj|puerta trabada/i],["Técnico de aire",/aire acondicionado|split|\baire\b|frigor/i]];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$ "+Math.round(n).toLocaleString("es-AR");
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return d.toLocaleDateString("es-AR")};
+
+const SB_URL="https://fzdjbwiagcfzrlhnakao.supabase.co",SB_KEY="sb_publishable_k2p6tKvyb-Zo33EvRBE04Q_HUcaRUhU";
+const sb=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
+// Cuentas de muestra para probar el circuito (todas con la misma contraseña de demo)
+const DEMO=[["maxi","Maxi Fernández","cliente"],["laura","Laura Gómez","cliente"],["pablo","Pablo Ríos","cliente"],["jorge","Jorge Benítez","plomero y gasista"],["diego","Diego Paz","jardinería"],["claudia","Claudia Sosa","electricista"],["lucas","Lucas Medina","plomero sin verificar"]];
+const DEMO_PASS="athosdemo",DEMO_DOM="@athos-demo.com";
+let S={cur:null,view:"panel",users:[],pedidos:[],incidentes:[],movs:[],atos:0,gal:{},modFail:false,email:""},busy=false;
+const rows=r=>{if(r.error)console.warn(r.error.message);return r.data||[]};
+const chk=r=>{if(r.error)throw r.error;return r.data};
+const EST={contratado:"pagado"};
+async function pull(){
+ if(!sb){S.err="No se pudo cargar la conexión con la base de datos de Athos.";return}
+ const {data:{session}}=await sb.auth.getSession();
+ const uid=session?.user?.id||null;S.email=session?.user?.email||"";
+ const [pr,info,cp,cat,ref]=(await Promise.all([sb.from("profiles").select("*"),sb.rpc("info_prestadores"),sb.from("calificaciones_prestador").select("contrato_id,prestador_id,estrellas,comentario"),sb.from("servicios_fijos").select("*").order("precio"),sb.rpc("precio_referencia")])).map(rows);
+ S.cat=cat;S.ref=ref;
+ let ped=[],ofs=[],ctr=[],msg=[],pf=[],port=[],cc=[],ver=[],inc=[],res=[],tf=[];
+ if(uid)[ped,ofs,ctr,msg,pf,port,cc,ver,inc,res,tf]=(await Promise.all([
+  sb.from("pedidos").select("*").order("created_at"),
+  sb.from("ofertas").select("*").order("created_at"),
+  sb.from("contratos").select("*").order("created_at"),
+  sb.from("mensajes").select("*").order("created_at"),
+  sb.from("pedido_fotos").select("*"),
+  sb.from("portfolio_fotos").select("*"),
+  sb.from("calificaciones_cliente").select("*"),
+  sb.from("verificaciones").select("*"),
+  sb.from("incidentes").select("*"),
+  sb.rpc("resumen_ofertas"),
+  sb.from("trabajo_fotos").select("*").order("created_at")])).map(rows);
+ else port=rows(await sb.from("portfolio_fotos").select("*").eq("estado","autorizada"));
+ const paths=[...pf.map(f=>f.path),...tf.map(f=>f.path),...msg.map(m=>m.foto_path).filter(Boolean),...port.map(f=>f.path)],url={};
+ if(paths.length){const {data}=await sb.storage.from("fotos").createSignedUrls(paths,3600);(data||[]).forEach(d=>{if(d.signedUrl)url[d.path]=d.signedUrl})}
+ const im=Object.fromEntries(info.map(i=>[i.id,i])),vm=Object.fromEntries(ver.map(v=>[v.prestador_id,v]));
+ const users=pr.map(p=>{const v=vm[p.id],ok=!!im[p.id]?.verificado;return{id:p.id,nombre:p.nombre||"Sin nombre",tipo:p.tipo,zona:p.zona||"",oficios:p.oficios||[],susp:p.suspendido,telOk:p.telefono_verificado,
+  ratings:cp.filter(c=>c.prestador_id===p.id).map(c=>c.estrellas),trabajos:im[p.id]?.trabajos||0,saldo:0,
+  aseg:!!im[p.id]?.asegurado,resp:im[p.id]?.resp_min!=null?+im[p.id].resp_min:null,cancel:im[p.id]?.cancelaciones||0,
+  cr:cc.filter(c=>c.cliente_id===p.id).map(c=>({n:c.estrellas,precisa:c.publicacion_precisa,trato:c.buen_trato,txt:c.comentario||""})),
+  verif:v?{dni:v.dni_ok,cara:v.rostro_ok,ant:v.antecedentes_ok,mat:v.matricula_ok,seg:v.seguro_ok}:{dni:ok,cara:ok,ant:ok,mat:ok,seg:ok}}});
+ const um=Object.fromEntries(users.map(u=>[u.id,u])),rm=Object.fromEntries(res.map(r=>[r.pedido_id,r]));
+ const activo=c=>["pago_retenido","confirmado","liberado"].includes(c.estado);
+ const pedidos=ped.map(p=>{const c=ctr.find(x=>x.pedido_id===p.id&&activo(x));
+  const o={id:p.id,clienteId:p.cliente_id,titulo:p.titulo,desc:p.descripcion||"",cat:p.rubro,zona:p.zona,dir:p.direccion,hora:p.horario,modo:p.modo,datos:Array.isArray(p.datos)?p.datos:[],
+   fecha:new Date(p.created_at).toLocaleDateString("es-AR"),estado:EST[p.estado]||p.estado,riesgo:{score:p.riesgo_score||0,sig:p.riesgo_senales||[]},
+   ofertas:ofs.filter(x=>x.pedido_id===p.id).map(x=>({id:x.id,prestadorId:x.prestador_id,precio:+x.precio,tipo:x.tipo,msg:x.mensaje||""})),
+   fotos:pf.filter(f=>f.pedido_id===p.id).map(f=>url[f.path]).filter(Boolean),chats:{},
+   precioFijo:p.precio_fijo!=null?+p.precio_fijo:null,servicio:cat.find(x=>x.id===p.servicio_id),reemplazo:p.reemplazo,nOf:rm[p.id]?.n,mejor:rm[p.id]?.mejor!=null?+rm[p.id].mejor:null};
+  msg.filter(m=>m.pedido_id===p.id).forEach(m=>(o.chats[m.prestador_id]||=[]).push({from:m.autor_id===p.cliente_id?"c":"p",txt:m.texto||"",img:m.foto_path?url[m.foto_path]:null}));
+  if(c){o.ctr=c;o.hist=(c.pago_ref||"").startsWith("DEMO-HIST");o.elegida=c.oferta_id||"ctr-"+c.id;o.pago={metodo:c.metodo||"Tarjeta"};o.confProv=c.prestador_confirmo;
+   if(!o.ofertas.find(x=>x.id===o.elegida))o.ofertas.push({id:o.elegida,prestadorId:c.prestador_id,precio:+c.monto,tipo:"Presupuesto",msg:""});
+   const tt=tf.filter(f=>f.contrato_id===c.id);o.tfotos={antes:tt.filter(f=>f.tipo==="antes").map(f=>url[f.path]).filter(Boolean),despues:tt.filter(f=>f.tipo==="despues").map(f=>url[f.path]).filter(Boolean)};
+   o.calif=cp.find(x=>x.contrato_id===c.id)?.estrellas;o.califCliente=cc.find(x=>x.contrato_id===c.id)?.estrellas;
+   const pt=port.filter(f=>f.contrato_id===c.id);if(pt.length)o.port={st:pt.some(f=>f.estado==="autorizada")?"ok":pt.some(f=>f.estado==="pendiente")?"pend":"no",fotos:pt.map(f=>url[f.path]).filter(Boolean)};
+   if(c.estado==="liberado"&&c.prestador_id===uid&&um[uid])um[uid].saldo+=c.monto*(1-COM)}
+  return o});
+ S.gal={};port.filter(f=>f.estado==="autorizada"&&url[f.path]).forEach(f=>(S.gal[f.prestador_id]||=[]).push(url[f.path]));
+ const lib=ctr.filter(c=>c.estado==="liberado");
+ S.movs=lib.map(c=>({fecha:new Date(c.created_at).toLocaleDateString("es-AR"),titulo:ped.find(p=>p.id===c.pedido_id)?.titulo||"",prestador:um[c.prestador_id]?.nombre||"",monto:+c.monto,comision:+c.comision}));
+ S.atos=lib.reduce((a,c)=>a+ +c.comision,0);
+ S.incidentes=inc.map(i=>({zona:i.zona,tipo:i.tipo,t:Date.parse(i.created_at),prestadorId:i.prestador_id}));
+ Object.assign(S,{cur:uid&&um[uid]?uid:null,users,pedidos,err:null});
+ if(S.view==="admin"&&me().tipo!=="admin")S.view="panel";
+}
+const nice=e=>{const m=e?.message||String(e);
+ if(/row-level security|permission denied/i.test(m))return"No tenés permiso para hacer eso.";
+ if(/Invalid login/i.test(m))return"Email o contraseña incorrectos.";
+ if(/already registered|already been registered/i.test(m))return"Ya hay una cuenta con ese email.";
+ if(/Password should/i.test(m))return"La contraseña tiene que tener al menos 6 caracteres.";
+ if(/rate limit/i.test(m))return"Demasiados intentos seguidos. Probá de nuevo en un rato.";
+ if(/Email not confirmed/i.test(m))return"Falta confirmar el email: revisá tu casilla.";
+ if(/Failed to fetch|NetworkError|Load failed/i.test(m))return"Sin conexión con Athos. Revisá internet y probá de nuevo.";
+ return m};
+async function run(fn,ok){if(busy)return false;busy=true;document.body.classList.add("busy");
+ try{const r=await fn();await pull();render();if(ok)toast(typeof ok==="function"?ok(r):ok);return true}
+ catch(e){console.warn(e);toast(nice(e));try{await pull();render()}catch(_){}return false}
+ finally{busy=false;document.body.classList.remove("busy")}}
+async function up(folder,dataUrl){const b=await(await fetch(dataUrl)).blob(),path=`${folder}/${crypto.randomUUID()}.jpg`;chk(await sb.storage.from("fotos").upload(path,b,{contentType:"image/jpeg"}));return path}
+function drawWho(){const u=S.cur?me():null;
+ $("who").innerHTML=`<select id="demo" aria-label="Probar como un usuario de muestra"><option value="">Probar como…</option>${DEMO.map(([k,n,d])=>`<option value="${k}"${S.email===k+DEMO_DOM?" selected":""}>${esc(n)}, ${esc(d)}</option>`).join("")}</select>`
+  +(u?`<span class="me">${esc(u.nombre.split(" ")[0])}${u.tipo==="admin"?" · Operador":""}</span><button id="btnOut" type="button">Salir</button>`:`<button id="btnIn" type="button" class="ghost">Entrar</button><button id="btnNew" type="button">Crear cuenta</button>`)}
+
+
+const U=id=>S.users.find(u=>u.id===id);
+const NOU={id:"",nombre:"",tipo:"visitante",oficios:[],cr:[],ratings:[],verif:{},zona:""};
+const me=()=>U(S.cur)||NOU;
+const isVisit=()=>!S.cur;
+const avg=u=>u.ratings.length?u.ratings.reduce((a,b)=>a+b,0)/u.ratings.length:0;
+const cavg=u=>u.cr?.length?u.cr.reduce((a,b)=>a+b.n,0)/u.cr.length:0;
+const cprec=u=>u.cr?.length?Math.round(u.cr.filter(r=>r.precisa).length/u.cr.length*100):null;
+const ctrato=u=>u.cr?.length?Math.round(u.cr.filter(r=>r.trato).length/u.cr.length*100):null;
+const cscore=u=>u.cr?.length?Math.round((cavg(u)/5*.6+cprec(u)/100*.25+ctrato(u)/100*.15)*100):null;
+function cliLabel(u){const s=cscore(u);if(s===null)return`<span class="pill">Cliente nuevo</span>`;if(s>=85)return`<span class="pill g">Cliente confiable</span>`;if(s<65)return`<span class="pill o">Revisar historial</span>`;return`<span class="pill">Cliente regular</span>`}
+function repBox(u){if(!u)return"";const s=cscore(u);
+ if(s===null)return`<div class="rep">${cliLabel(u)}<span>Todavía no tiene calificaciones de prestadores.</span></div>`;
+ const last=u.cr.filter(r=>r.txt).slice(-1)[0];
+ return`<div class="rep${s<65?" bad":""}">${cliLabel(u)}<span><span class="stars">${stars(cavg(u))}</span> ${cavg(u).toFixed(1)} de ${u.cr.length} prestador${u.cr.length>1?"es":""}</span><span>Publicaciones precisas: <b>${cprec(u)}%</b></span><span>Buen trato: <b>${ctrato(u)}%</b></span>${last?`<span style="flex-basis:100%" class="muted">Último comentario: “${esc(last.txt)}”</span>`:""}</div>`}
+const needMat=u=>u.oficios?.some(o=>MATR.includes(o));
+const SEGR=["Gasista","Electricista","Albañil"],TOPE=5;
+const needSeg=u=>u.oficios?.some(o=>SEGR.includes(o));
+const rapido=u=>u.resp!=null&&u.resp<=60;
+const topP=u=>u.ratings?.length>=5&&avg(u)>=4.7;
+const respTxt=m=>m==null?"":m<60?`Responde en ~${Math.max(5,Math.round(m/5)*5)} min`:`Responde en ~${Math.round(m/60)} h`;
+const sellos=u=>`${topP(u)?`<span class="pill o">★ TOP</span>`:""}${rapido(u)?`<span class="pill">⚡ Responde rápido</span>`:""}${u.aseg?`<span class="pill g">✓ Prestador asegurado</span>`:""}`;
+const fmtV=t=>new Date(t).toLocaleString("es-AR",{weekday:"long",day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});
+const pronto=t=>{const d=Date.parse(t)-Date.now();return d>-3*36e5&&d<24*36e5};
+const localDT=d=>{const z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+const mañana10=()=>{const d=new Date();d.setDate(d.getDate()+1);d.setHours(10,0,0,0);return localDT(d)};
+const verOk=u=>{const v=u.verif||{};return v.dni&&v.cara&&v.ant&&(!needMat(u)||v.mat)&&(!needSeg(u)||v.seg)};
+const verPill=u=>verOk(u)?`<span class="pill g">✓ Identidad verificada</span>${needMat(u)?`<span class="pill g">✓ Matrícula validada</span>`:""}`:`<span class="pill o">Verificación pendiente</span>`;
+const VSTEPS=[["dni","DNI validado con RENAPER","Foto del DNI, frente y dorso. Didit lo valida contra RENAPER."],["cara","Reconocimiento facial con prueba de vida","Selfie en vivo. Didit confirma que es una persona real y que coincide con el DNI."],["ant","Certificado de antecedentes penales","Certificado vigente del Registro Nacional de Reincidencia."],["mat","Matrícula habilitante","Se valida contra el registro de matriculados del rubro."],["seg","Seguro de responsabilidad civil","Obligatorio en gas, electricidad y albañilería. Subí tu póliza vigente o contratala por Athos con nuestro productor asociado."]];
+function verSteps(u){const v=u.verif,steps=VSTEPS.filter(([k])=>(k!=="mat"||needMat(u))&&(k!=="seg"||needSeg(u)));
+ return `${steps.map(([k,t,d])=>`<div class="vstep${v[k]?" ok":""}"><div><b>${t}</b><div class="muted">${d}</div></div>${v[k]?`<span class="pill g">✓ Listo</span>`:k==="seg"?`<div class="row" style="gap:6px"><label class="up sm">Subir póliza<input type="file" accept=".pdf,image/*" data-vfile="seg"></label><button class="blue" data-segbuy="1">Contratar por Athos</button></div>`:k==="ant"?`<label class="up">Subir certificado<input type="file" accept=".pdf,image/*" data-vfile="${k}"></label>`:`<button class="blue" data-ver="${k}">${k==="dni"?"Validar DNI":k==="cara"?"Tomar selfie":"Validar matrícula"}</button>`}</div>`).join("")}`}
+const SUSP=/adelanto|efectivo antes|whats?app|transferime|transferencia previa|pag[aá] antes|se[ñn]a por fuera/i;
+function riskOf(p,c,all){const sig=[];
+ if(!/[a-záéíóúñ.]+\s+\d{1,5}\b/i.test(p.dir||""))sig.push(["La dirección no se pudo ubicar en el mapa",35]);
+ if(c&&!c.telOk)sig.push(["Teléfono sin verificar",20]);
+ if(c&&!(c.cr||[]).length&&all.filter(x=>x.clienteId===c.id&&x!==p).length===0)sig.push(["Cuenta nueva, sin historial",15]);
+ const cs=c&&c.cr?.length?cscore(c):null;if(cs!==null&&cs<65)sig.push(["Reputación baja según prestadores",20]);
+ if(p.hora==="Noche")sig.push(["Pide la visita de noche",15]);
+ const zs=new Set(all.filter(x=>x.clienteId===c?.id).map(x=>x.zona));if(zs.size>=3)sig.push(["Varios pedidos en zonas distintas",20]);
+ if(SUSP.test((p.titulo||"")+" "+(p.desc||"")))sig.push(["Pide pagos o contacto por fuera de Athos",25]);
+ return {score:Math.min(100,sig.reduce((a,x)=>a+x[1],0)),sig:sig.map(x=>x[0])}}
+const zoneInc=z=>(S.incidentes||[]).filter(i=>i.zona===z&&Date.now()-i.t<30*864e5);
+const zoneAlert=z=>{const l=zoneInc(z);return l.length?`<div class="rep bad"><span><b>Alerta de zona para el operador:</b> en ${esc(z)} hubo ${l.length} reporte${l.length>1?"s":""} de prestadores en los últimos 30 días (${esc([...new Set(l.map(i=>i.tipo.toLowerCase()))].join("; "))}). No bloquea el pedido: revisá con más cuidado.</span></div>`:""};
+const riskPill=rk=>rk.score>=60?`<span class="pill o">Riesgo alto · ${rk.score}</span>`:rk.score>=30?`<span class="pill">Riesgo medio · ${rk.score}</span>`:`<span class="pill g">Riesgo bajo · ${rk.score}</span>`;
+const isImg=d=>typeof d==="string"&&(/^data:image\/(jpeg|png|webp);base64,/.test(d)||/^https:\/\/fzdjbwiagcfzrlhnakao\.supabase\.co\/storage\//.test(d));
+const gallery=u=>(S.gal[u.id]||[]).filter(isImg);
+function portBox(p){const pt=p.port;if(!pt||p.estado!=="terminado")return"";const pr=U(p.ofertas.find(o=>o.id===p.elegida)?.prestadorId);
+ if(pt.st==="pend")return `<div class="qbox stack"><b>${esc(pr?.nombre)} quiere mostrar fotos de este trabajo en su perfil</b>${thumbs(pt.fotos)}
+  <label class="chk"><input type="checkbox" id="pc-${p.id}"> Revisé las fotos y no se ve nada privado de mi casa ni de mi familia</label>
+  <div class="row"><span class="sp"></span><button data-portno="${p.id}">No autorizar</button><button class="blue" data-portok="${p.id}">Autorizar</button></div>
+  <div class="muted">Podés quitar el permiso cuando quieras.</div></div>`;
+ if(pt.st==="ok")return `<div class="row muted"><span>Autorizaste que ${esc(pr?.nombre)} muestre ${pt.fotos.length} foto${pt.fotos.length>1?"s":""} de este trabajo.</span><span class="sp"></span><button class="link" data-portrev="${p.id}">Quitar permiso</button></div>`;
+ return `<div class="muted">No autorizaste las fotos del trabajo. No se publican.</div>`}
+const ficha=d=>d?.length?`<dl class="ficha">${d.map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`:"";
+const thumbs=a=>a?.length?`<div class="thumbs">${a.filter(isImg).map(f=>`<img src="${esc(f)}" alt="Foto del pedido">`).join("")}</div>`:"";
+const chatOf=(p,pid)=>((p.chats||={})[pid]||=[]);
+const chatLabel=(p,pid,def="Chat")=>{const n=(p.chats?.[pid]||[]).length;return n?`Chat (${n})`:def};
+const hired=(p,pid)=>p.estado!=="abierto"&&p.ofertas.find(o=>o.id===p.elegida)?.prestadorId===pid;
+const mask=t=>t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g,"[email oculto]").replace(/\+?\d[\d\s.-]{6,}\d/g,"[teléfono oculto]");
+function shrink(file){return new Promise(res=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.72))};im.onerror=()=>res(null);im.src=rd.result};rd.onerror=()=>res(null);rd.readAsDataURL(file)})}
+const stars=n=>{const r=Math.round(n);return "★".repeat(r)+"☆".repeat(5-r)};
+const AVC=["#3157ff","#ff6b3d","#0f9d6b","#8a5cf6","#e2a400","#e0457b"];const avc=id=>AVC[[...id].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+const ini=n=>n.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+const detect=t=>{for(const[c,re]of KW)if(re.test(t))return c;return null};
+
+function score(o,ofertas){
+ const p=U(o.prestadorId);const min=Math.min(...ofertas.map(x=>x.precio));
+ const rep=avg(p)/5,price=min/o.precio,exp=Math.min(p.trabajos,50)/50,rs=p.resp==null?.5:Math.max(0,1-p.resp/600);
+ return Math.round((rep*.45+price*.3+exp*.15+rs*.1)*100);
+}
+function ranked(ped){const l=ped.ofertas.map(o=>({...o,score:score(o,ped.ofertas)}));return ped.modo==="subasta"?l.sort((a,b)=>a.precio-b.precio):l.sort((a,b)=>b.score-a.score)}
+const modoPill=p=>p.modo==="fijo"?`<span class="pill g">Precio fijo · reserva al instante</span>`:p.modo==="subasta"?`<span class="pill o">Subasta · gana el mejor precio</span>`:`<span class="pill">Licitación · comparás propuestas</span>`;
+const best=p=>p.mejor??(p.ofertas.length?Math.min(...p.ofertas.map(o=>o.precio)):null);
+function provScore(p){const rs=p.resp==null?.5:Math.max(0,1-p.resp/600);return Math.max(0,Math.round((avg(p)/5*.6+Math.min(p.trabajos,50)/50*.25+rs*.15)*100)-(p.cancel||0)*5)}
+
+function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
+
+const VIEWS=[["panel","Inicio"],["ranking","Ranking de prestadores"],["admin","Panel interno"],["esquema","Cómo funciona"]];
+const FLOWS=[
+ ["Cliente (pide el servicio)",[
+  ["Se registra","Email o Google, valida su celular con un código por SMS."],
+  ["Publica el pedido","Escribe qué necesita; Athos detecta el rubro y le hace las preguntas que el prestador va a necesitar (medidas, tipo de equipo, fotos). Si falta algo clave, se lo pide antes de publicar."],
+  ["Athos controla el pedido","Antes de publicarlo se calcula un puntaje de riesgo: dirección real en el mapa, celular verificado, historial de la cuenta, horario y pedidos de pago por fuera. Si da alto, alguien de Athos lo revisa."],
+  ["Chatea con los prestadores","Responde preguntas y manda más fotos antes de elegir. Teléfonos y emails se ocultan hasta contratar."],
+  ["Elige el modo","Licitación, para comparar propuestas en trabajos complejos; subasta, donde los prestadores bajan el precio durante 24 horas; o precio fijo para trabajos estándar, que el primer prestador verificado toma al instante. Al publicar ve un precio de referencia de su rubro y zona."],
+  ["Compara ofertas","Recibe hasta 5 presupuestos, ordenados por reputación, precio, experiencia y rapidez de respuesta (o por precio en la subasta)."],
+  ["Contrata, paga y agenda","Paga dentro de Athos y elige el día y la hora de la visita. La plata queda retenida. A los dos les llega un recordatorio el día anterior."],
+  ["Confirma y califica","El prestador sube fotos del antes y el después. El cliente las mira, confirma y pone estrellas. Ahí se libera el pago. Si el prestador cancela, se le devuelve el pago y el pedido vuelve con prioridad para otro prestador."],
+  ["También es calificado","El prestador lo califica: si la publicación era precisa y si hubo buen trato. Ese puntaje no es público: lo ven Athos y los prestadores."]]],
+ ["Prestador (ofrece el servicio)",[
+  ["Se registra gratis","Arma su cuenta en minutos y ya puede ver pedidos y chatear con clientes."],
+  ["Se verifica en su primera oferta","Didit valida el DNI contra RENAPER y hace reconocimiento facial con prueba de vida; además sube antecedentes penales y, si el oficio lo exige (gasistas, electricistas), la matrícula se valida en el registro. Verificar recién acá evita pagar por quienes se anotan y nunca ofertan."],
+  ["Conecta su cuenta de cobro","Vincula su cuenta de Mercado Pago para recibir los pagos."],
+  ["Oferta","Ve los pedidos de su rubro y zona y manda presupuesto o visita. En las subastas ve el mejor precio y puede bajarlo."],
+  ["Confirma, trabaja y documenta","Cuando lo contratan, confirma el trabajo y el horario. Al terminar sube fotos del antes y el después. Si cancela, al cliente se le devuelve el pago completo y la cancelación le resta puntos en el ranking."],
+  ["Cobra","Al confirmar el cliente, recibe el monto menos la comisión de Athos. Las calificaciones suben su ranking."],
+  ["Califica al cliente","Antes de ofertar ve la reputación del cliente; después del trabajo deja la suya."]]],
+ ["Pagos",[
+  ["El cliente paga","Precio del servicio más el costo del medio de pago. Con tarjeta, dinero en cuenta o transferencia, a través de la pasarela (por ejemplo Mercado Pago)."],
+  ["Queda retenido","El dinero queda en custodia hasta que el cliente confirma el trabajo (o pasan X días sin reclamos)."],
+  ["Se divide solo","Al liberarse, la pasarela separa la comisión de Athos (1%) a la cuenta de la empresa y el resto va al prestador."],
+  ["Reclamos","Si hay un problema, el pago se congela y Athos media antes de liberar o devolver."]]]
+];
+const SEG=[
+ ["Identidad verificada","DNI contra RENAPER, reconocimiento facial y antecedentes penales antes de poder ofertar. Los clientes ven el sello en cada oferta."],
+ ["Matrícula validada","Gasistas, electricistas y demás oficios regulados solo ofertan con matrícula vigente, chequeada en el registro."],
+ ["Seguro obligatorio en rubros de riesgo","Gasistas, electricistas y albañiles necesitan un seguro de responsabilidad civil vigente. Quien no lo tiene lo puede contratar por Athos con un productor asociado. Los asegurados llevan el sello \"Prestador asegurado\"."],
+ ["Fotos del antes y el después","Son obligatorias para cerrar cada trabajo. Solo las ven el cliente y Athos, y sirven como prueba ante un reclamo."],
+ ["Reemplazo garantizado","Si el prestador cancela, el cliente recupera el pago y su pedido vuelve con prioridad para que lo tome otro."],
+ ["Pago protegido","Nadie paga por fuera ni por adelantado: el dinero se libera recién con el trabajo hecho."],
+ ["Datos de tarjeta fuera de Athos","Los cobra la pasarela de pagos; Athos nunca guarda números de tarjeta."],
+ ["Alertas de zona para operadores","Los prestadores pueden reportar incidentes. Si una zona junta reportes recientes, el operador ve una alerta al revisar pedidos de ahí. Se basa en hechos de la plataforma y no bloquea a nadie."],
+ ["Control antifraude de pedidos","Cada pedido tiene un puntaje de riesgo basado en señales de la cuenta y del pedido, nunca en el barrio. Los sospechosos se revisan a mano antes de llegar a los prestadores."],
+ ["Filtro automático de fotos","Antes de subirse, cada foto se revisa con Google Cloud Vision: desnudos o contenido sexual, menores, caras, violencia o armas y datos privados visibles. Si algo da positivo, no se sube."],
+ ["Fotos privadas","Las fotos de un pedido solo las ven los prestadores verificados del rubro. Las fotos de trabajos terminados se muestran en el perfil del prestador únicamente si el cliente las autoriza, y puede quitar el permiso cuando quiera."],
+ ["Chat interno con fotos","El cliente muestra el problema con fotos. Teléfonos y emails se ocultan solos hasta contratar, así nadie arregla por afuera."],
+ ["Reputación de dos lados","Clientes califican prestadores (público) y prestadores califican clientes (interno). Solo califica quien trabajó por la plataforma."],
+ ["Cuentas protegidas","Contraseñas cifradas, verificación en dos pasos y conexión segura (HTTPS)."]
+];
+function viewEsquema(){
+ return `<div class="stack"><h2>Cómo funciona Athos</h2>
+ <p class="muted" style="max-width:70ch">Dos tipos de usuario, un circuito de pago protegido y una comisión del ${COM*100}% que paga el prestador. Para arrancar no hace falta procesar pagos propios: se usa el modelo marketplace de una pasarela como Mercado Pago, que cobra al cliente y le gira la comisión a la cuenta de la empresa.</p>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">
+ ${FLOWS.map(([t,steps],k)=>`<section class="card"><h3 style="color:${k===2?"var(--orange)":"var(--blue)"}">${t}</h3><ol class="flow">${steps.map(([a,b])=>`<li><b>${a}</b><div class="muted">${b}</div></li>`).join("")}</ol></section>`).join("")}
+ </div>
+ <section class="card"><h3>Ejemplo con un corte de pasto de $ 40.000</h3>
+  <div class="split"><div style="width:99%;background:var(--blue)">Prestador $ 39.600</div><div style="width:1%;background:var(--orange)"></div></div>
+  <p class="muted">El servicio vale $ 40.000. El prestador recibe $ 39.600 y Athos $ 400. El costo de la pasarela de pagos se suma al precio y lo paga el cliente: con un ${PASA*100}% estimado, el cliente paga $ 42.000 en total. El porcentaje real depende de la pasarela y del plazo de acreditación.</p></section>
+ <section class="card"><h3>Seguridad</h3><div class="kpis" style="margin-top:12px">${SEG.map(([a,b])=>`<div><b>${a}</b><div class="muted">${b}</div></div>`).join("")}</div></section>
+ </div>`;
+}
+function render(){
+ drawWho();
+ $("nav").innerHTML=VIEWS.filter(([k])=>k!=="admin"||me().tipo==="admin").map(([k,l])=>`<button type="button" data-view="${k}" aria-current="${S.view===k}">${l}</button>`).join("");
+ const m=$("main");
+ if(S.err)m.innerHTML=`<div class="empty">${esc(S.err)}</div>`;
+ else if(S.view==="ranking")m.innerHTML=viewRanking();
+ else if(S.view==="admin")m.innerHTML=viewAdmin();
+ else if(S.view==="esquema")m.innerHTML=viewEsquema();
+ else if(isVisit())m.innerHTML=viewVisit();
+ else if(me().tipo==="admin")m.innerHTML=viewAdmin();
+ else{const u=me(),f=u.nombre.split(" ")[0];setTimeout(()=>{if($("pQ")&&!$("pQ").innerHTML)drawQ()});m.innerHTML=`<div class="hello"><h1>Hola, ${esc(f)}</h1><p>${u.tipo==="cliente"?"Publicá lo que necesitás y elegí entre las mejores ofertas.":"Estos son los pedidos de tus rubros. Ofertá y sumá reputación."}</p></div>`+(u.tipo==="cliente"?viewCliente():viewPrestador())}
+}
+
+function viewVisit(){const logo=document.querySelector(".logo svg")?.outerHTML||"";
+ return `<section class="land"><div class="landtx"><h1>Encontrá a alguien de confianza para tu casa</h1><p>Contás qué necesitás, prestadores verificados te mandan presupuestos y pagás seguro por Athos: el prestador cobra recién cuando el trabajo está terminado.</p><div class="row"><button class="pri" data-signup="cliente">Necesito un servicio</button><button class="blue" data-signup="prestador">Quiero ofrecer mis servicios</button></div></div><div class="landlogo">${logo}</div></section>
+ <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:24px">
+ ${[["Publicás tu pedido","Con fotos y las medidas que te pidamos. Es gratis."],["Recibís presupuestos","Por licitación, comparando propuestas, o por subasta, al mejor precio."],["Elegís con datos","Calificaciones reales, identidad verificada y matrícula validada."],["Pagás protegido","Athos guarda el pago y lo libera cuando confirmás el trabajo."]].map(([a,b],i)=>`<div class="card"><span class="pill">${i+1}</span><h3 style="margin-top:10px">${a}</h3><p class="muted" style="margin:6px 0 0">${b}</p></div>`).join("")}</div>
+ <section class="card stack" style="margin-top:24px"><h2>Rubros</h2><div class="chips">${OFICIOS.map(o=>`<span class="pill">${esc(o)}</span>`).join("")}</div>
+ <p class="muted" style="margin:0">¿Sos prestador? Registrarte es gratis. Te verificamos cuando mandás tu primera oferta y Athos cobra solo un ${COM*100}% de cada trabajo.</p></section>`}
+function estadoPill(p){
+ return {cancelado:`<span class="pill">Cancelado</span>`,revision:`<span class="pill o">En revisión por Athos</span>`,rechazado:`<span class="pill o">No publicado</span>`,abierto:`<span class="pill">Recibiendo ofertas</span>`,pagado:`<span class="pill o">Pagado · trabajo en curso</span>`,terminado:`<span class="pill g">Terminado</span>`}[p.estado];
+}
+
+function viewCliente(){
+ const u=me();const mine=S.pedidos.filter(p=>p.clienteId===u.id&&!p.hist).reverse();
+ return `<div class="grid">
+ <section class="card"><h2>¿Qué necesitás?</h2>
+  <p class="muted">Contalo con tus palabras. Athos detecta el tipo de servicio y avisa a los prestadores de ese rubro.</p>
+  ${u.telOk?"":`<div class="rep"><span>Verificá tu celular para que tus pedidos se publiquen más rápido.</span><button class="blue" data-tel="1">Verificar celular</button></div>`}
+  <form id="fPed">
+   <label for="pTit">Título</label><input id="pTit" required placeholder="Ej: arreglar canilla que gotea">
+   <label for="pDesc">Detalle</label><textarea id="pDesc" placeholder="Medidas, urgencia, qué ya probaste…"></textarea>
+   <div class="detect" id="pDet"></div>
+   <label for="pCat">Rubro</label><select id="pCat">${OFICIOS.map(o=>`<option>${o}</option>`).join("")}</select>
+   <div id="pQ"></div>
+   <label for="pFotos">Fotos del problema</label><input id="pFotos" type="file" accept="image/*" multiple>
+   <p class="muted" style="margin:6px 0 0">Por tu seguridad, tus fotos no se publican en ninguna red ni sitio público: solo las ven los prestadores verificados de ese rubro. Antes de subirlas las revisamos automáticamente: no se aceptan fotos con personas, desnudos, violencia ni armas.</p>
+   <label for="pZona">Zona</label><select id="pZona">${ZONAS.map(z=>`<option${z===u.zona?" selected":""}>${z}</option>`).join("")}</select>
+   <label for="pDir">Dirección (calle y número)</label><input id="pDir" placeholder="Ej: Av. Centenario 1250" autocomplete="street-address">
+   <div id="pRef"></div>
+   <label for="pModo">¿Cómo querés elegir?</label><select id="pModo"><option value="licitacion">Licitación: comparo propuestas (trabajos complejos)</option><option value="fijo">Precio fijo: reservo al instante (trabajos estándar)</option><option value="subasta">Subasta: gana el mejor precio (trabajos simples)</option></select>
+   <p class="muted" style="margin:6px 0 0" id="pModoTxt">En la subasta los prestadores ven el mejor precio y pueden bajarlo durante 24 horas. Cada pedido recibe hasta ${TOPE} ofertas.</p>
+   <div id="pFijo"></div>
+   <label for="pHora">Horario para la visita</label><select id="pHora"><option>Mañana</option><option>Tarde</option><option>Noche</option></select>
+   <p class="muted" style="margin:10px 0 0">La dirección exacta solo la ve el prestador que contrates.</p>
+   <div id="pMiss" role="alert"></div>
+   <button class="pri" style="width:100%;margin-top:18px">Publicar pedido</button>
+  </form>
+ </section>
+ <section class="stack"><div class="row"><h2>Mis pedidos</h2><span class="sp"></span><span class="muted">${mine.length} pedido${mine.length===1?"":"s"}</span></div>
+ ${mine.length?mine.map(pedidoCliente).join(""):`<div class="empty">Todavía no publicaste nada. Escribí lo que necesitás a la izquierda y los prestadores van a empezar a ofertar.</div>`}
+ </section></div>`;
+}
+
+function pedidoCliente(p){
+ const n=S.users.filter(u=>u.tipo==="prestador"&&!u.susp&&u.oficios.includes(p.cat)).length;
+ let body="";
+ if(p.estado==="revision"){
+  body=`<div class="rep bad"><span>Athos está revisando este pedido antes de mostrarlo a los prestadores. Suele tardar unos minutos.</span></div>`;
+ }else if(p.estado==="rechazado"){
+  body=`<div class="rep bad"><span>Este pedido no se publicó porque no pasó los controles de seguridad. Escribinos si creés que es un error.</span></div>`;
+ }else if(p.estado==="abierto"){
+  const r=ranked(p);
+  body=(p.reemplazo?`<div class="rep bad"><span><b>Reemplazo garantizado:</b> el prestador canceló y te devolvimos el pago. Tu pedido volvió a publicarse con prioridad para que lo tome otro.</span></div>`:"")+(p.modo==="fijo"?`<div class="rep"><span>Precio fijo <b>${money(p.precioFijo)}</b>${p.servicio?` · ${esc(p.servicio.nombre)}`:""}. El primer prestador verificado que lo tome queda asignado y te propone el horario.</span></div>`:r.length?`<p class="muted">${r.length} de ${TOPE} ofertas, ${p.modo==="subasta"?"de menor a mayor precio (subasta abierta 24 h).":"ordenadas por Athos según reputación, precio, experiencia y rapidez de respuesta."}</p>`+r.map((o,i)=>offerRow(p,o,i===0)).join("")
+   :`<div class="empty">Avisamos a ${n} prestador${n===1?"":"es"} de ${esc(p.cat)}. Las ofertas van a aparecer acá. <br>Para probar, entrá con "Probar como…" como un prestador de ese rubro.</div>`);
+ }else{
+  const o=p.ofertas.find(x=>x.id===p.elegida),pr=U(o.prestadorId);
+  body=`<div class="offer"><div class="av" style="background:${avc(pr.id)}">${esc(ini(pr.nombre))}</div><div><b>${esc(pr.nombre)}</b><div class="muted">${esc(o.tipo)} · pagado con ${esc(p.pago.metodo)}</div></div><div class="price">${money(o.precio)}</div>
+  <div class="act">${p.estado==="pagado"?`<span class="muted">${p.ctr.terminado_prestador?"El prestador marcó el trabajo como terminado. Mirá las fotos y confirmá para liberar el pago.":p.confProv?"El prestador confirmó el trabajo. Cuando termine, sube fotos del antes y el después.":"Esperando que el prestador confirme. Si cancela, te devolvemos el pago y buscamos un reemplazo con prioridad."}</span><span class="sp"></span>${p.ctr.terminado_prestador?`<button class="blue" data-done="${p.id}">Confirmar trabajo terminado</button>`:""}`:`<span class="muted">Calificaste con <span class="stars">${stars(p.calif)}</span>. Pago liberado al prestador.</span>`}</div></div>`;
+ }
+ if(p.estado==="pagado")body+=agendaBox(p,"c")+abFotos(p);
+ if(p.estado==="terminado")body+=abFotos(p);
+ body+=portBox(p);
+ return `<article class="card stack"><div class="row"><h3>${esc(p.titulo)}</h3><span class="sp"></span>${estadoPill(p)}</div>
+ <div class="row muted"><span class="pill">${esc(p.cat)}</span>${modoPill(p)}${esc(p.zona)} · ${esc(p.fecha)}</div>
+ ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${ficha(p.datos)}${thumbs(p.fotos)}${body}</article>`;
+}
+
+function agendaBox(p,quien){const c=p.ctr;if(!c||!c.visita_at)return"";const mia=c.visita_por===(quien==="c"?"cliente":"prestador"),fin=c.terminado_prestador;
+ if(fin)return `<div class="agenda ok"><span>Visita: <b>${esc(fmtV(c.visita_at))}</b></span></div>`;
+ const rem=c.visita_ok&&pronto(c.visita_at)?`<span class="pill o">Recordatorio: la visita es ${Date.parse(c.visita_at)<Date.now()?"hoy":"dentro de las próximas 24 horas"}</span>`:"";
+ return `<div class="agenda${c.visita_ok?(rem?" rem":" ok"):""}">${c.visita_ok?`<span>Visita confirmada: <b>${esc(fmtV(c.visita_at))}</b></span>${rem}`:mia?`<span>Propusiste <b>${esc(fmtV(c.visita_at))}</b>. Esperando que la otra persona lo acepte.</span>`:`<span>${quien==="c"?"El prestador":"El cliente"} propone <b>${esc(fmtV(c.visita_at))}</b>.</span><button class="blue" data-visok="${p.id}">Aceptar horario</button>`}<span class="sp"></span><button class="link" data-visnew="${p.id}">${c.visita_ok?"Cambiar horario":"Proponer otro"}</button></div>`}
+function abFotos(p){const f=p.tfotos;if(!f||(!f.antes.length&&!f.despues.length))return"";return `<div class="ab"><div><b>Antes</b>${thumbs(f.antes)}</div><div><b>Después</b>${thumbs(f.despues)}</div></div>`}
+function offerRow(p,o,best){
+ const pr=U(o.prestadorId);
+ return `<div class="offer${best?" best":""}"><div class="av" style="background:${avc(pr.id)}">${esc(ini(pr.nombre))}</div>
+ <div><div class="row"><b>${esc(pr.nombre)}</b>${best?`<span class="pill o">Mejor opción</span>`:""}</div>
+ <div class="muted"><span class="stars">${stars(avg(pr))}</span> ${avg(pr).toFixed(1)} · ${pr.trabajos} trabajos · ${esc(pr.zona)}</div><div class="chips" style="margin-top:4px">${verPill(pr)}${sellos(pr)}</div>${pr.resp!=null?`<div class="muted" style="margin-top:4px">${respTxt(pr.resp)}${pr.cancel?` · canceló ${pr.cancel} trabajo${pr.cancel>1?"s":""}`:""}</div>`:""}${gallery(pr).length?`<div class="thumbs mini" title="Trabajos realizados, con permiso de sus clientes">${gallery(pr).slice(0,4).map(f=>`<img src="${esc(f)}" alt="Trabajo realizado">`).join("")}</div>`:""}</div>
+ <div class="price">${money(o.precio)}<div class="muted" style="font-weight:600">${esc(o.tipo)}</div></div>
+ <div class="act"><span style="flex:1 1 200px">${esc(o.msg)}</span><span class="muted">Puntaje ${o.score}</span><div class="meter"><i style="width:${o.score}%"></i></div><button data-chat="${p.id}|${o.prestadorId}">${chatLabel(p,o.prestadorId)}</button><button class="pri" data-hire="${p.id}|${o.id}">Contratar y pagar</button></div></div>`;
+}
+
+function viewPrestador(){
+ const u=me();
+ const open=u.susp?[]:S.pedidos.filter(p=>p.estado==="abierto"&&u.oficios.includes(p.cat)).sort((a,b)=>(b.reemplazo?1:0)-(a.reemplazo?1:0));
+ const mios=S.pedidos.filter(p=>!p.hist&&p.ctr&&p.ctr.prestador_id===u.id&&p.estado!=="abierto");
+ return `<div class="grid">
+ <section class="card stack"><div class="row"><div class="av" style="background:${avc(u.id)}">${esc(ini(u.nombre))}</div><div><h2>${esc(u.nombre)}</h2><div class="muted">${esc(u.zona)}</div></div></div>
+  <div><span class="stars" style="font-size:22px">${stars(avg(u))}</span> <b>${avg(u).toFixed(1)}</b> <span class="muted">(${u.ratings.length} calificaciones)</span></div>
+  <div class="chips">${u.oficios.map(o=>`<span class="pill">${esc(o)}</span>`).join("")}</div>
+  <div class="chips">${verPill(u)}${sellos(u)}</div>${u.resp!=null?`<div class="muted">${respTxt(u.resp)}. Responder rápido te sube en el ranking y te da el sello ⚡.</div>`:""}
+  <div class="kpis"><div><div class="muted">Saldo cobrado</div><div class="big">${money(u.saldo)}</div></div><div><div class="muted">Trabajos</div><div class="big">${u.trabajos}</div></div></div>
+  <p class="muted">Athos cobra una comisión del ${COM*100}% sobre cada trabajo pagado. Se descuenta sola al liberar el pago.</p>
+  ${mios.length?`<h3>Mis trabajos</h3>`+mios.map(p=>{const o=p.ofertas.find(x=>x.id===p.elegida);return `<div class="row"><span>${esc(p.titulo)}</span><span class="sp"></span>${p.estado==="pagado"?(p.ctr.terminado_prestador?`<span class="pill">Esperando que el cliente confirme</span>`:p.confProv?`<span class="pill o">Confirmado · a realizar</span><button data-pcancel="${p.id}">Cancelar</button><button class="blue" data-fin="${p.id}">Subir fotos y terminar</button><button class="link" data-inc="${p.id}">Reportar problema</button>`:`<span class="pill o">¡Te contrataron!</span><button data-pcancel="${p.id}">Cancelar</button><button class="blue" data-pconf="${p.id}">Confirmar trabajo y horario</button>`)+`<div style="flex-basis:100%">${agendaBox(p,"p")}</div>`:`<span class="pill g">Cobrado ${money(o.precio*(1-COM))}</span>${p.califCliente?`<span class="muted">Calificaste al cliente: <span class="stars">${stars(p.califCliente)}</span></span>`:`<button class="blue" data-ratecli="${p.id}">Calificar al cliente</button>`}${!p.port?`<button data-port="${p.id}">Subir fotos del trabajo</button>`:p.port.st==="pend"?`<span class="pill">Fotos: esperando permiso del cliente</span>`:p.port.st==="ok"?`<span class="pill g">Fotos publicadas en tu perfil</span>`:`<span class="pill o">El cliente no autorizó las fotos</span>`}`}</div>`}).join(""):""}
+  ${gallery(u).length?`<h3>Trabajos realizados</h3><p class="muted" style="margin:0">Fotos que tus clientes autorizaron mostrar.</p>${thumbs(gallery(u))}`:""}
+ </section>
+ <div class="stack">${u.susp?`<div class="rep bad"><span><b>Cuenta suspendida.</b> Athos pausó tu cuenta mientras revisa un caso. No podés ver pedidos ni ofertar. Escribinos para resolverlo.</span></div>`:""}${verOk(u)?"":`<div class="rep"><span class="pill o">Sin verificar</span><span>Podés mirar pedidos y chatear. Cuando mandes tu primera oferta te pedimos verificar tu identidad (DNI, selfie, antecedentes${needMat(u)?", matrícula":""}${needSeg(u)?" y seguro de responsabilidad civil":""}).</span></div>`}<section class="stack"><div class="row"><h2>Pedidos para vos</h2><span class="sp"></span><span class="muted">${open.length} abiertos en tus rubros</span></div>
+ ${open.length?open.map(p=>pedidoPrestador(p,u)).join(""):`<div class="empty">No hay pedidos abiertos de ${esc(u.oficios.join(", ")||"tus rubros")} por ahora. Para probar, entrá con "Probar como…" como un cliente y publicá uno.</div>`}
+ </section></div></div>`;
+}
+
+function pedidoPrestador(p,u){
+ const cli=U(p.clienteId),ya=p.ofertas.find(o=>o.prestadorId===u.id);
+ const comp=p.nOf??p.ofertas.length;
+ return `<article class="card stack"><div class="row"><h3>${esc(p.titulo)}</h3><span class="sp"></span><span class="pill">${esc(p.cat)}</span></div>
+ <div class="row muted">${p.reemplazo?`<span class="pill o">Reemplazo urgente</span>`:""}${modoPill(p)}<span>${esc(cli?.nombre)} · ${esc(p.zona)}${p.modo==="fijo"?"":` · ${comp} de ${TOPE} ofertas`}</span></div>
+ ${p.modo==="subasta"&&comp?`<div class="rep"><span>Mejor precio actual: <b>${money(best(p))}</b>${ya&&ya.precio===best(p)?" · ¡Vas ganando!":""}</span></div>`:""}
+ ${repBox(cli)}
+ ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${ficha(p.datos)}${verOk(u)?thumbs(p.fotos):`<div class="rep"><span>Si el pedido tiene fotos, solo las ven prestadores verificados: se habilitan cuando completes tu verificación.</span></div>`}
+ ${p.modo==="fijo"?`<form class="row" data-take="${p.id}" style="align-items:end"><div style="flex:1 1 200px"><div class="muted">Precio fijo${p.servicio?` · ${esc(p.servicio.nombre)}`:""}</div><div class="big" style="font-size:26px">${money(p.precioFijo)}</div><div class="muted">Recibís ${money(p.precioFijo*(1-COM))}</div></div><div style="flex:1 1 220px"><label for="tk-${p.id}">¿Cuándo podés ir?</label><input id="tk-${p.id}" type="datetime-local" value="${mañana10()}"></div><button type="button" data-chat="${p.id}|${u.id}">${chatLabel(p,u.id,"Preguntar")}</button><button class="pri">Tomar trabajo</button></form>`
+ :ya?`<div class="row"><span class="pill g">Ofertaste ${money(ya.precio)}</span>${p.modo==="subasta"?(ya.precio>best(p)?`<form class="row" data-lower="${p.id}" style="gap:6px"><input id="low-${p.id}" type="number" min="100" step="100" style="width:130px" placeholder="Nuevo precio" aria-label="Nuevo precio"><button class="blue">Bajar precio</button></form>`:""):`<span class="muted">${comp>1?`Compiten ${comp} ofertas`:"Por ahora sos la única oferta"}</span>`}<span class="sp"></span><button data-chat="${p.id}|${u.id}">${chatLabel(p,u.id)}</button><button data-withdraw="${p.id}">Retirar oferta</button></div>`
+ :comp>=TOPE?`<div class="rep"><span><b>Cupo completo:</b> este pedido ya recibió ${TOPE} ofertas. Así el cliente no se satura y cada oferta tiene chances.</span></div>`
+ :`<form class="row" data-offer="${p.id}" style="align-items:end">
+   <div style="flex:1 1 130px"><label for="op-${p.id}">Precio ($)</label><input id="op-${p.id}" type="number" min="100" step="100" required inputmode="numeric"></div>
+   <div style="flex:1 1 170px"><label for="ot-${p.id}">Tipo</label><select id="ot-${p.id}"><option>Presupuesto cerrado</option><option>Visita y diagnóstico</option><option>Precio por hora</option></select></div>
+   <div style="flex:2 1 240px"><label for="om-${p.id}">Mensaje al cliente</label><input id="om-${p.id}" placeholder="Cuándo podés ir, qué incluye…"></div>
+   <button type="button" data-chat="${p.id}|${u.id}">${chatLabel(p,u.id,"Preguntar al cliente")}</button><button class="pri">Enviar oferta</button></form>`}
+ <div class="row"><span class="sp"></span><button type="button" class="link" data-inc="${p.id}">Reportar un problema de seguridad</button></div>
+ </article>`;
+}
+
+function viewRanking(){
+ return `<div class="stack"><h2>Ranking de prestadores</h2><p class="muted">Puntaje Athos = 60% calificación promedio de los clientes + 25% trabajos realizados + 15% rapidez de respuesta. Cada cancelación resta 5 puntos.</p>
+ ${OFICIOS.map(of=>{const l=S.users.filter(u=>u.tipo==="prestador"&&u.oficios.includes(of)).sort((a,b)=>provScore(b)-provScore(a));
+  if(!l.length)return"";
+  return `<section class="card"><h3>${of}</h3><table class="stack2"><thead><tr><th>#</th><th>Prestador</th><th>Calificación</th><th>Trabajos</th><th>Respuesta</th><th>Puntaje</th></tr></thead><tbody>
+  ${l.map((u,i)=>`<tr><td><b>${i+1}</b></td><td>${esc(u.nombre)}<div class="muted">${esc(u.zona)}</div><div class="chips" style="margin-top:4px">${sellos(u)}</div></td><td><span class="stars">${stars(avg(u))}</span> ${avg(u).toFixed(1)}</td><td>${u.trabajos}</td><td>${u.resp==null?"–":esc(respTxt(u.resp).replace("Responde en ",""))}</td><td><div class="row"><div class="meter"><i style="width:${provScore(u)}%"></i></div>${provScore(u)}</div></td></tr>`).join("")}
+  </tbody></table></section>`}).join("")}</div>`;
+}
+
+function viewAdmin(){
+ const vol=S.movs.reduce((a,m)=>a+m.monto,0),ret=S.pedidos.filter(p=>p.estado==="pagado").reduce((a,p)=>a+p.ofertas.find(o=>o.id===p.elegida).precio,0);
+ const cl=S.users.filter(u=>u.tipo==="cliente").length,pr=S.users.filter(u=>u.tipo==="prestador").length;
+ const rev=S.pedidos.filter(p=>p.estado==="revision"),ctl=S.pedidos.filter(p=>!p.hist&&p.estado!=="terminado"&&p.estado!=="revision").slice(-6).reverse();
+ return `<div class="stack"><h2>Control de pedidos</h2><p class="muted">Cada pedido pasa por un puntaje de riesgo antes de publicarse: dirección real en el mapa, teléfono verificado, antigüedad y reputación de la cuenta, horario y pedidos de pago por fuera. Con 60 puntos o más queda retenido hasta que alguien de Athos lo revise. No se usa el barrio como señal.</p>
+ ${rev.length?rev.map(p=>{const c=U(p.clienteId);return `<section class="card stack"><div class="row"><h3>${esc(p.titulo)}</h3><span class="sp"></span>${riskPill(p.riesgo)}</div>
+  <div class="muted">${esc(c?.nombre)} · ${esc(p.cat)} · ${esc(p.zona)} · ${esc(p.dir||"sin dirección")} · ${esc(p.hora)}</div>${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}
+  <ul class="sig">${p.riesgo.sig.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+  ${zoneAlert(p.zona)}
+  <div class="row"><span class="sp"></span><button data-rej="${p.id}">Rechazar</button><button class="blue" data-ok="${p.id}">Aprobar y publicar</button></div></section>`}).join(""):`<div class="empty">No hay pedidos retenidos. Todo lo nuevo pasó los controles.</div>`}
+ ${ctl.length?`<section class="card"><h3>Últimos pedidos controlados</h3><table class="stack2"><thead><tr><th>Pedido</th><th>Cliente</th><th>Riesgo</th><th>Zona</th><th>Estado</th></tr></thead><tbody>${ctl.map(p=>{const n=zoneInc(p.zona).length;return `<tr><td>${esc(p.titulo)}</td><td>${esc(U(p.clienteId)?.nombre)}</td><td>${riskPill(p.riesgo)}</td><td>${esc(p.zona)}${n?` <span class="pill o">${n} reporte${n>1?"s":""}</span>`:""}</td><td>${estadoPill(p)}</td></tr>`}).join("")}</tbody></table></section>`:""}
+ ${(()=>{const zs=[...new Set((S.incidentes||[]).map(i=>i.zona))].map(z=>({z,n:zoneInc(z).length,tot:S.incidentes.filter(i=>i.zona===z).length})).sort((a,b)=>b.n-a.n);return `<section class="card stack"><h3>Alertas por zona</h3><p class="muted" style="margin:0">Se arman solas con los reportes de seguridad que mandan los prestadores. Cuentan los últimos 30 días. Son solo para el operador: no bloquean pedidos ni se le muestran a los clientes.</p>${zs.length?`<table class="stack2"><thead><tr><th>Zona</th><th>Últimos 30 días</th><th>Total</th></tr></thead><tbody>${zs.map(x=>`<tr><td>${esc(x.z)}</td><td>${x.n?`<span class="pill o">${x.n} reporte${x.n>1?"s":""}</span>`:`<span class="pill g">Sin alertas</span>`}</td><td>${x.tot}</td></tr>`).join("")}</tbody></table>`:`<div class="empty">Todavía no hay reportes.</div>`}</section>`})()}
+ <section class="card stack"><div class="row"><h3>Filtro de fotos</h3><span class="sp"></span><button data-modfail="1">${S.modFail?"Rechazo activado para la próxima foto":"Probar: rechazar la próxima foto"}</button></div>
+ <p class="muted" style="margin:0">Cada foto (pedidos, chat y trabajos terminados) pasa por un filtro automático antes de subirse: desnudos o contenido sexual, menores, caras, violencia o armas y datos privados visibles. Si algo da positivo, la foto no se sube. Proveedor elegido: Google Cloud Vision (detección de contenido inapropiado y de caras). Las primeras 1.000 fotos por mes son gratis y después cuesta US$ 1,50 cada 1.000, según su página de precios. En esta versión se simula y siempre aprueba, salvo que actives el rechazo con este botón; en la versión real la consulta a Google la hace el servidor de Athos, para que la clave no quede expuesta.</p></section>
+ <section class="card stack"><div class="row"><h3>Usuarios</h3></div><p class="muted" style="margin:0">Cada persona se registra sola con "Crear cuenta". Desde acá el operador cambia la zona, suspende o da de baja.</p>
+ <table class="stack2"><thead><tr><th>Usuario</th><th>Tipo</th><th>Zona</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
+ ${S.users.filter(u=>u.tipo!=="admin").map(u=>`<tr><td>${esc(u.nombre)}</td><td>${u.tipo==="cliente"?"Cliente":"Prestador"}</td><td><select data-uzona="${esc(u.id)}" aria-label="Zona de ${esc(u.nombre)}">${ZONAS.map(z=>`<option${z===u.zona?" selected":""}>${z}</option>`).join("")}</select></td><td>${u.susp?`<span class="pill o">Suspendido</span>`:u.tipo==="prestador"?verPill(u):(u.telOk?`<span class="pill g">Celular verificado</span>`:`<span class="pill">Activo</span>`)}</td><td><div class="row" style="gap:6px"><button data-susp="${esc(u.id)}">${u.susp?"Reactivar":"Suspender"}</button><button data-del="${esc(u.id)}"${delArm===u.id?' class="danger"':""}>${delArm===u.id?"¿Seguro? Tocá de nuevo":"Dar de baja"}</button></div></td></tr>`).join("")}
+ </tbody></table><p class="muted" style="margin:0">Dar de baja bloquea la cuenta y borra sus pedidos y ofertas abiertos. Los contratos en curso hay que resolverlos antes. El historial de pagos se conserva.</p></section>
+ ${(()=>{const cs=S.pedidos.filter(p=>!p.hist&&(p.estado==="pagado"||p.estado==="terminado")).reverse();return `<section class="card stack"><h3>Contratos</h3>${cs.length?`<table class="stack2"><thead><tr><th>Trabajo</th><th>Cliente</th><th>Prestador</th><th>Monto</th><th>Estado</th><th>Moderación</th></tr></thead><tbody>${cs.map(p=>{const o=p.ofertas.find(x=>x.id===p.elegida);return `<tr><td>${esc(p.titulo)}</td><td>${esc(U(p.clienteId)?.nombre)}</td><td>${esc(U(o.prestadorId)?.nombre)}</td><td>${money(o.precio)}</td><td>${p.estado==="pagado"?`<span class="pill o">Pago retenido</span>`:`<span class="pill g">Liberado</span>`}</td><td>${p.estado==="pagado"?`<div class="row" style="gap:6px"><button data-refund="${p.id}">Reembolsar al cliente</button><button class="blue" data-release="${p.id}">Liberar pago</button></div>`:"—"}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Todavía no hay contratos. Contratá una oferta como cliente para verlo acá.</div>`}<p class="muted" style="margin:0">Para resolver reclamos: el operador puede devolverle la plata al cliente o liberarla al prestador.</p></section>`})()}
+ <h2 style="margin-top:12px">Cómo gana Athos</h2><p class="muted">Cada pago pasa por la plataforma. Cuando el cliente confirma el trabajo, Athos se queda con el ${COM*100}% y le transfiere el resto al prestador.</p>
+ <div class="kpis">
+  <div class="card"><div class="muted">Comisiones cobradas</div><div class="big" style="color:var(--orange)">${money(S.atos)}</div></div>
+  <div class="card"><div class="muted">Volumen pagado a prestadores</div><div class="big">${money(vol-S.atos)}</div></div>
+  <div class="card"><div class="muted">Dinero retenido (en curso)</div><div class="big">${money(ret)}</div></div>
+  <div class="card"><div class="muted">Usuarios</div><div class="big">${cl+pr}</div><div class="muted">${cl} clientes · ${pr} prestadores</div></div>
+ </div>
+ <section class="card"><h3>Movimientos</h3><p class="muted">Los últimos 15 pagos liberados.</p>${S.movs.length?`<table class="stack2"><thead><tr><th>Fecha</th><th>Trabajo</th><th>Prestador</th><th>Monto</th><th>Comisión Athos</th></tr></thead><tbody>${S.movs.slice(-15).reverse().map(m=>`<tr><td>${esc(m.fecha)}</td><td>${esc(m.titulo)}</td><td>${esc(m.prestador)}</td><td>${money(m.monto)}</td><td><b>${money(m.comision)}</b></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Todavía no hay trabajos terminados. Contratá una oferta como cliente y confirmala para ver la comisión acá.</div>`}</section>
+ <section class="card"><h3>Reputación de clientes</h3><p class="muted">Uso interno. La ven Athos y los prestadores cuando reciben un pedido; los clientes no ven su puntaje ni el de otros. Puntaje = 60% estrellas + 25% publicaciones precisas + 15% buen trato.</p>
+ <table class="stack2"><thead><tr><th>Cliente</th><th>Calificación</th><th>Precisas</th><th>Buen trato</th><th>Estado</th></tr></thead><tbody>
+ ${S.users.filter(u=>u.tipo==="cliente").sort((a,b)=>(cscore(b)??101)-(cscore(a)??101)).map(u=>`<tr><td>${esc(u.nombre)}<div class="muted">${u.cr.length} calificaciones · puntaje ${cscore(u)??"–"}</div></td><td><span class="stars">${stars(cavg(u))}</span> ${u.cr.length?cavg(u).toFixed(1):"–"}</td><td>${cprec(u)??"–"}${u.cr.length?"%":""}</td><td>${ctrato(u)??"–"}${u.cr.length?"%":""}</td><td>${cliLabel(u)}</td></tr>`).join("")}
+ </tbody></table></section>
+ </div>`;
+}
+
+/* ------- eventos ------- */
+let payCtx=null,rateCtx=null,rateVal=5;
+const P=id=>S.pedidos.find(x=>x.id===id);
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button");if(!t)return;
+ if(t.dataset.view){S.view=t.dataset.view;render()}
+ else if(t.dataset.close!==undefined)t.closest("dialog").close();
+ else if(t.dataset.hire){const[pid,oid]=t.dataset.hire.split("|");openPay(pid,oid)}
+ else if(t.dataset.done)openRate(t.dataset.done);
+ else if(t.dataset.withdraw)run(async()=>chk(await sb.from("ofertas").delete().eq("pedido_id",t.dataset.withdraw).eq("prestador_id",S.cur)),"Oferta retirada");
+ else if(t.id==="btnNew")openUser();
+ else if(t.id==="btnIn")openLogin();
+ else if(t.id==="btnOut"){S.view="panel";run(async()=>chk(await sb.auth.signOut()),"Saliste de tu cuenta")}
+ else if(t.dataset.star){rateVal=+t.dataset.star;drawStars()}
+ else if(t.dataset.ratecli)openCli(t.dataset.ratecli);
+ else if(t.dataset.ver){const k=t.dataset.ver;run(async()=>chk(await sb.rpc("verificar_paso",{p_paso:k})),k==="dni"?"DNI validado con RENAPER (simulado)":k==="cara"?"Selfie aprobada, coincide con el DNI (simulado)":"Matrícula validada en el registro (simulado)").then(refreshVer)}
+ else if(t.dataset.ok)run(async()=>chk(await sb.from("pedidos").update({estado:"abierto"}).eq("id",t.dataset.ok)),"Pedido aprobado y publicado");
+ else if(t.dataset.rej)run(async()=>chk(await sb.from("pedidos").update({estado:"rechazado"}).eq("id",t.dataset.rej)),"Pedido rechazado");
+ else if(t.dataset.tel)run(async()=>chk(await sb.from("profiles").update({telefono_verificado:true}).eq("id",S.cur)),"Celular verificado con un código por SMS (simulado)");
+ else if(t.dataset.inc)openInc(t.dataset.inc);
+ else if(t.dataset.modfail){S.modFail=!S.modFail;render();toast(S.modFail?"La próxima foto que se suba va a ser rechazada (simulado)":"Rechazo desactivado")}
+ else if(t.dataset.port)openPort(t.dataset.port);
+ else if(t.dataset.portok){const p=P(t.dataset.portok);if(!$("pc-"+p.id)?.checked){toast("Marcá que revisaste las fotos antes de autorizar.");return}
+  run(async()=>chk(await sb.from("portfolio_fotos").update({estado:"autorizada"}).eq("contrato_id",p.ctr.id)),"Autorizado. Las fotos aparecen en el perfil del prestador.")}
+ else if(t.dataset.portno||t.dataset.portrev){const p=P(t.dataset.portno||t.dataset.portrev);
+  run(async()=>chk(await sb.from("portfolio_fotos").update({estado:"rechazada"}).eq("contrato_id",p.ctr.id)),t.dataset.portno?"No autorizaste las fotos. No se publican.":"Permiso quitado. Las fotos ya no se muestran.")}
+ else if(t.dataset.pconf)run(async()=>chk(await sb.rpc("prestador_confirmar",{p_contrato:P(t.dataset.pconf).ctr.id})),"Confirmaste el trabajo. El cliente ya lo ve.");
+ else if(t.dataset.pcancel)run(async()=>chk(await sb.rpc("anular_contrato",{p_contrato:P(t.dataset.pcancel).ctr.id})),"Cancelaste. Le devolvimos el pago al cliente y el pedido vuelve a recibir ofertas.");
+ else if(t.dataset.refund)run(async()=>chk(await sb.rpc("anular_contrato",{p_contrato:P(t.dataset.refund).ctr.id})),"Pago devuelto al cliente");
+ else if(t.dataset.release)run(async()=>chk(await sb.rpc("admin_liberar",{p_contrato:P(t.dataset.release).ctr.id})),"Pago liberado al prestador por el operador");
+ else if(t.dataset.susp){const u=U(t.dataset.susp);run(async()=>chk(await sb.from("profiles").update({suspendido:!u.susp}).eq("id",u.id)),u.susp?"Usuario reactivado":"Usuario suspendido")}
+ else if(t.dataset.del){const id=t.dataset.del;if(delArm!==id){delArm=id;render();return}delArm=null;
+  run(async()=>chk(await sb.rpc("admin_baja",{p_user:id})),"Usuario dado de baja")}
+ else if(t.dataset.signup){openUser();$("uTipo").value=t.dataset.signup;$("uOficiosBox").hidden=t.dataset.signup!=="prestador"}
+ else if(t.dataset.chat){const[pid,prid]=t.dataset.chat.split("|");openChat(pid,prid)}
+ else if(t.dataset.segbuy)run(async()=>chk(await sb.rpc("verificar_paso",{p_paso:"seg"})),"Póliza contratada por Athos con el productor asociado (simulado)").then(refreshVer);
+ else if(t.dataset.visok)run(async()=>chk(await sb.rpc("aceptar_visita",{p_contrato:P(t.dataset.visok).ctr.id})),"Horario confirmado. Les avisamos a los dos el día anterior.");
+ else if(t.dataset.visnew)openVis(t.dataset.visnew);
+ else if(t.dataset.fin)openFin(t.dataset.fin);
+});
+let visCtx=null;
+function openVis(pid){visCtx=P(pid);$("fVis").reset();$("visWho").textContent=visCtx.titulo;$("visWhen").min=localDT(new Date());$("visWhen").value=visCtx.ctr?.visita_at?localDT(new Date(visCtx.ctr.visita_at)):mañana10();$("dVis").showModal()}
+$("fVis").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!visCtx)return;const v=$("visWhen").value;if(!v){e.preventDefault();toast("Elegí día y hora.");return}
+ const c=visCtx.ctr;run(async()=>chk(await sb.rpc("proponer_visita",{p_contrato:c.id,p_visita:new Date(v).toISOString()})),"Horario propuesto. La otra persona lo tiene que aceptar.")});
+let finCtx=null,finA=[],finD=[];
+function openFin(pid){finCtx=P(pid);finA=[];finD=[];$("fFin").reset();$("finPrevA").innerHTML="";$("finPrevD").innerHTML="";$("finWho").textContent=`${finCtx.titulo} · cliente: ${U(finCtx.clienteId)?.nombre||""}`;$("dFin").showModal()}
+for(const[k,box] of [["finAntes","finPrevA"],["finDesp","finPrevD"]])$(k).addEventListener("change",async e=>{const fl=[...e.target.files].slice(0,4);if(fl.length&&!(await moderate(fl.length))){e.target.value="";$(box).innerHTML="";if(k==="finAntes")finA=[];else finD=[];$("dFin").open||$("dFin").showModal();return}
+ const fs=(await Promise.all(fl.map(shrink))).filter(Boolean);if(k==="finAntes")finA=fs;else finD=fs;$(box).innerHTML=fs.map(f=>`<img src="${esc(f)}" alt="Foto a enviar">`).join("");$("dFin").open||$("dFin").showModal()});
+$("fFin").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!finCtx)return;
+ if(!finA.length||!finD.length){e.preventDefault();toast("Subí al menos una foto del antes y una del después.");return}
+ const c=finCtx.ctr,A=finA,D=finD;
+ run(async()=>{for(const[tipo,l] of [["antes",A],["despues",D]])for(const f of l){const path=await up("trabajos/"+c.id,f);chk(await sb.from("trabajo_fotos").insert({contrato_id:c.id,tipo,path}))}
+  chk(await sb.rpc("marcar_terminado",{p_contrato:c.id}))},"Trabajo terminado. El cliente ve las fotos y confirma para liberar el pago.")});
+document.addEventListener("change",e=>{
+ const k=e.target.dataset?.vfile;
+ if(k&&e.target.files?.length)run(async()=>chk(await sb.rpc("verificar_paso",{p_paso:k})),k==="seg"?"Póliza recibida. Athos controla que esté vigente (simulado).":"Certificado recibido (simulado)").then(refreshVer);
+ const id=e.target.dataset?.uzona;
+ if(id)run(async()=>chk(await sb.from("profiles").update({zona:e.target.value}).eq("id",id)),"Zona actualizada");
+ if(e.target.id==="demo"&&e.target.value){const k=e.target.value;S.view="panel";
+  run(async()=>{if(S.cur)await sb.auth.signOut();chk(await sb.auth.signInWithPassword({email:k+DEMO_DOM,password:DEMO_PASS}))},()=>`Entraste como ${me().nombre}`)}
+});
+let delArm=null;
+let portCtx=null,portFotos=[];
+function openPort(pid){portCtx=P(pid);portFotos=[];$("fPort").reset();$("portPrev").innerHTML="";$("portWho").textContent=`${portCtx.titulo} · cliente: ${U(portCtx.clienteId)?.nombre||""}`;$("dPort").showModal()}
+$("portFiles").addEventListener("change",async e=>{const fl=[...e.target.files].slice(0,4);if(fl.length&&!(await moderate(fl.length))){e.target.value="";portFotos=[];$("portPrev").innerHTML="";return}portFotos=(await Promise.all(fl.map(shrink))).filter(Boolean);$("portPrev").innerHTML=portFotos.map(f=>`<img src="${esc(f)}" alt="Foto a enviar">`).join("")});
+$("fPort").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!portCtx)return;
+ if(!portFotos.length){e.preventDefault();toast("Elegí al menos una foto.");return}
+ if(!$("portOk1").checked){e.preventDefault();toast("Confirmá que las fotos no muestran datos privados.");return}
+ const c=portCtx.ctr,fs=portFotos;
+ run(async()=>{for(const f of fs){const path=await up("portfolio/"+c.id,f);chk(await sb.from("portfolio_fotos").insert({contrato_id:c.id,prestador_id:S.cur,path,estado:"pendiente"}))}},"Listo. Le pedimos permiso al cliente.")});
+const MODCHK=["Desnudos o contenido sexual","Menores de edad","Caras de personas","Violencia o armas","Datos privados visibles (documentos, patentes)"];
+function moderate(n){if(!n)return Promise.resolve(true);const fail=!!S.modFail,d=$("dMod");
+ $("modTitle").textContent=n>1?`Revisando ${n} fotos`:"Revisando tu foto";$("modMsg").innerHTML="";
+ $("modList").innerHTML=MODCHK.map(c=>`<li><span class="st">…</span>${esc(c)}</li>`).join("");d.showModal();
+ const li=[...$("modList").children],bad=2;
+ return new Promise(res=>{let i=0;const step=()=>{if(i<li.length){const isBad=fail&&i===bad;li[i].classList.add(isBad?"bad":"ok");li[i].querySelector(".st").textContent=isBad?"✕":"✓";
+   if(isBad){S.modFail=false;$("modMsg").innerHTML=`<div class="rep bad"><span><b>Foto rechazada.</b> Se detectó la cara de una persona. Sacá otra foto donde solo se vea el problema o el trabajo, sin gente.</span></div><div class="row" style="margin-top:12px"><span class="sp"></span><button class="pri" id="modClose">Entendido</button></div>`;$("modClose").onclick=()=>{d.close();res(false)};return}
+   i++;setTimeout(step,170)}else{$("modMsg").innerHTML=`<div class="rep"><span class="pill g">✓ Aprobada</span><span>No se encontró nada que impida subirla.</span></div>`;setTimeout(()=>{d.close();res(true)},650)}};setTimeout(step,250)})}
+let incCtx=null;
+function openInc(pid){incCtx=P(pid);$("fInc").reset();$("incWho").textContent=`${incCtx.titulo} · ${incCtx.zona}`;$("dInc").showModal()}
+$("fInc").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!incCtx)return;const p=incCtx,tipo=$("incTipo").value,texto=$("incTxt").value.trim();
+ run(async()=>chk(await sb.from("incidentes").insert({prestador_id:S.cur,pedido_id:p.id,zona:p.zona,tipo,texto:texto||null})),"Reporte enviado. Gracias por avisar.")});
+let pendingOffer=null;
+function openVer(){$("verBody").innerHTML=verSteps(me());$("dVer").showModal()}
+function refreshVer(){if(!$("dVer").open)return;const u=me();$("verBody").innerHTML=verSteps(u);
+ if(verOk(u)){$("dVer").close();if(pendingOffer){const o=pendingOffer;pendingOffer=null;if(typeof o==="function")o();else run(async()=>chk(await sb.from("ofertas").insert(o)),"¡Verificado! Tu oferta ya le llegó al cliente.")}else toast("¡Cuenta verificada!")}}
+let chatCtx=null,chatPend=null;
+function drawChat(){if(!chatCtx)return;const p=P(chatCtx.pid),prid=chatCtx.prid;if(!p)return;const log=(p.chats||{})[prid]||[],mine=me().tipo==="cliente"?"c":"p",open=!hired(p,prid);
+ $("chatLog").innerHTML=log.length?log.map(m=>`<div class="msg${m.from===mine?" me":""}">${m.txt?esc(open?mask(m.txt):m.txt):""}${isImg(m.img)?`<img src="${esc(m.img)}" alt="Foto enviada">`:""}</div>`).join(""):`<div class="muted">Todavía no hay mensajes. Mandá una foto del problema o una pregunta.</div>`;
+ $("chatLog").scrollTop=1e6}
+function openChat(pid,prid){const p=P(pid);if(!p)return;chatCtx={pid,prid};chatPend=null;$("chatPrev").innerHTML="";$("chatTxt").value="";
+ const other=me().tipo==="cliente"?U(prid)?.nombre:U(p.clienteId)?.nombre;$("chatTitle").textContent=`Chat con ${other||""}`;
+ $("chatNote").textContent=hired(p,prid)?`${p.titulo} · Ya contratado: los datos de contacto se ven completos.`:`${p.titulo} · Por seguridad, teléfonos y emails se ocultan hasta contratar por Athos.`;
+ drawChat();$("dChat").showModal();$("chatTxt").focus()}
+$("dChat").addEventListener("close",()=>{chatCtx=null;render()});
+setInterval(async()=>{if(chatCtx&&$("dChat").open&&!busy&&!document.hidden){try{await pull();drawChat()}catch(_){}}},6000);
+$("chatImg").addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;if(!(await moderate(1))){e.target.value="";return}chatPend=await shrink(f);$("chatPrev").innerHTML=chatPend?`<img src="${esc(chatPend)}" alt="Foto a enviar">`:"";e.target.value=""});
+$("fChat").addEventListener("submit",async e=>{if(e.submitter?.value!=="send")return;e.preventDefault();const txt=$("chatTxt").value.trim(),img=chatPend;if(!txt&&!img)return;
+ const{pid,prid}=chatCtx;$("chatTxt").value="";chatPend=null;$("chatPrev").innerHTML="";
+ if(busy)return;busy=true;
+ try{const foto_path=img?await up(`chat/${pid}/${prid}`,img):null;chk(await sb.from("mensajes").insert({pedido_id:pid,prestador_id:prid,autor_id:S.cur,texto:txt||null,foto_path}));await pull();drawChat()}
+ catch(err){toast(nice(err));$("chatTxt").value=txt}finally{busy=false}});
+
+document.addEventListener("input",e=>{
+ if(e.target.id==="pTit"||e.target.id==="pDesc"){
+  const c=detect($("pTit").value+" "+$("pDesc").value);
+  if(c&&$("pCat").value!==c){$("pCat").value=c;drawQ()}
+  if(c){const n=S.users.filter(u=>u.tipo==="prestador"&&!u.susp&&u.oficios.includes(c)).length;$("pDet").innerHTML=`Detectamos <b>${esc(c)}</b>. Hay ${n} prestador${n===1?"":"es"} disponibles.`}
+  else $("pDet").textContent="";
+  autoFill();
+ }
+ if(e.target.dataset?.q!==undefined)e.target.classList.remove("auto");
+});
+document.addEventListener("change",e=>{if(e.target.id==="pCat")drawQ();if(e.target.id==="pModo"||e.target.id==="pZona")drawExtra();if(e.target.dataset?.q!==undefined)autoFill()});
+
+document.addEventListener("submit",e=>{
+ const f=e.target;
+ if(f.id==="fPed"){e.preventDefault();
+  const tit=$("pTit").value.trim();if(!tit)return;
+  if(me().susp){toast("Tu cuenta está suspendida: no podés publicar pedidos.");return}
+  const miss=missing();
+  if(miss.length){$("pMiss").innerHTML=`<div class="rep bad" style="margin-top:14px;display:block"><b>Antes de publicar, nos faltan estos datos:</b><ul class="sig">${miss.map(m=>`<li>${esc(m)}</li>`).join("")}</ul><span class="muted">Sin esto los prestadores te van a preguntar lo mismo y vas a tardar más en recibir presupuestos.</span></div>`;$("pMiss").scrollIntoView({block:"center",behavior:"smooth"});return}
+  const cfg=Q[$("pCat").value],datos=cfg?cfg.q.map(([l],i)=>[l,$("q"+i)?.value.trim()||""]).filter(x=>x[1]):[];
+  const files=[...($("pFotos").files||[])].slice(0,4),fijo=$("pModo").value==="fijo",svc=fijo?$("pFijo").querySelector("input[name=svc]:checked")?.value:null;
+  if(fijo&&!svc){toast("Elegí un servicio a precio fijo, o cambiá a licitación o subasta.");return}
+  const d={cliente_id:S.cur,titulo:tit,descripcion:$("pDesc").value.trim()||null,rubro:$("pCat").value,zona:$("pZona").value,direccion:$("pDir").value.trim(),horario:$("pHora").value,modo:$("pModo").value,datos,estado:"revision",servicio_id:svc,metodo:fijo?$("pMet").value:null};
+  moderate(files.length).then(async ok=>{if(!ok){$("pFotos").value="";toast("Cambiá la foto rechazada y volvé a publicar.");return}
+   const fs=(await Promise.all(files.map(shrink))).filter(Boolean);
+   run(async()=>{const p=chk(await sb.from("pedidos").insert(d).select().single());
+    for(const x of fs){const path=await up("pedidos/"+p.id,x);chk(await sb.from("pedido_fotos").insert({pedido_id:p.id,path,moderacion:"aprobada"}))}return p},
+    p=>p.estado==="revision"?"Recibimos tu pedido. Athos lo revisa antes de publicarlo.":p.modo==="fijo"?"Reservado. El primer prestador verificado que lo tome te propone el horario.":"Pedido publicado. Avisamos a los prestadores.")});
+ }else if(f.dataset.lower){e.preventDefault();const p=P(f.dataset.lower),o=p.ofertas.find(x=>x.prestadorId===S.cur),v=+$("low-"+p.id).value;
+  if(!(v>0&&v<o.precio)){toast("El nuevo precio tiene que ser menor a tu oferta actual.");return}
+  run(async()=>chk(await sb.from("ofertas").update({precio:v,updated_at:new Date().toISOString()}).eq("id",o.id)),()=>v<=best(P(p.id))?"¡Bajaste el precio y vas primero!":"Precio actualizado")
+ }else if(f.dataset.take){e.preventDefault();const id=f.dataset.take,v=$("tk-"+id).value;
+  if(!v||new Date(v)<new Date()){toast("Elegí un día y hora futuros para la visita.");return}
+  const go=()=>run(async()=>chk(await sb.rpc("tomar_trabajo",{p_pedido:id,p_visita:new Date(v).toISOString()})),"¡Trabajo tomado! El cliente tiene que aceptar el horario.");
+  if(!verOk(me())){pendingOffer=go;openVer();return}go();
+ }else if(f.dataset.offer){e.preventDefault();
+  const id=f.dataset.offer,precio=+$("op-"+id).value;
+  if(!(precio>0))return;
+  const o={pedido_id:id,prestador_id:S.cur,precio,tipo:$("ot-"+id).value,mensaje:$("om-"+id).value.trim()||null};
+  if(!verOk(me())){pendingOffer=o;openVer();return}
+  run(async()=>chk(await sb.from("ofertas").insert(o)),"Oferta enviada al cliente");
+ }
+});
+
+function openPay(pid,oid){
+ const p=P(pid),o=p.ofertas.find(x=>x.id===oid),pr=U(o.prestadorId);
+ payCtx={p,o};
+ $("payWho").textContent=`${p.titulo} · ${pr.nombre}`;
+ $("paySum").innerHTML=`<span>Precio del servicio</span><b>${money(o.precio)}</b><span>Costo del medio de pago (estimado ${PASA*100}%)</span><b>${money(o.precio*PASA)}</b><span class="tot">Total a pagar</span><b class="tot">${money(o.precio*(1+PASA))}</b>
+ <span class="muted">El prestador recibe</span><b class="muted">${money(o.precio*(1-COM))}</b><span class="muted">Comisión Athos (${COM*100}%, la paga el prestador)</span><b class="muted">${money(o.precio*COM)}</b>`;
+ $("payBtn").textContent="Pagar "+money(o.precio*(1+PASA));$("payWhen").min=localDT(new Date());$("payWhen").value=mañana10();
+ $("dPay").showModal();
+}
+$("fPay").addEventListener("submit",e=>{
+ if(e.submitter?.value!=="ok"||!payCtx)return;
+ const met=new FormData($("fPay")).get("met"),{o}=payCtx,v=$("payWhen").value;
+ if(!v||new Date(v)<new Date()){e.preventDefault();toast("Elegí un día y hora futuros para la visita.");return}
+ run(async()=>chk(await sb.rpc("contratar",{p_oferta:o.id,p_metodo:met,p_visita:new Date(v).toISOString()})),"Pago realizado y visita propuesta. Athos retiene el pago hasta que confirmes el trabajo.");
+});
+
+function drawStars(){const box=document.querySelector("dialog[open] .rate");if(box)box.innerHTML=[1,2,3,4,5].map(i=>`<button type="button" data-star="${i}" class="${i<=rateVal?"on":""}" aria-label="${i} estrellas">★</button>`).join("")}
+function openRate(pid){
+ const p=P(pid),o=p.ofertas.find(x=>x.id===p.elegida);
+ rateCtx={p,o};rateVal=5;$("rComent").value="";
+ $("rateWho").textContent=`${U(o.prestadorId)?.nombre||""} · ${p.titulo}`;$("dRate").showModal();drawStars();
+}
+$("fRate").addEventListener("submit",e=>{
+ if(e.submitter?.value!=="ok"||!rateCtx)return;
+ const{p,o}=rateCtx,pr=U(o.prestadorId),n=rateVal,txt=$("rComent").value.trim();
+ run(async()=>chk(await sb.rpc("cliente_confirmar",{p_contrato:p.ctr.id,p_estrellas:n,p_comentario:txt})),`Pago liberado. ${pr?.nombre||"El prestador"} recibe ${money(o.precio*(1-COM))}.`);
+});
+
+let cliCtx=null;
+function openCli(pid){const p=P(pid);cliCtx=p;rateVal=5;$("fCli").reset();
+ $("cliWho").textContent=`${U(p.clienteId)?.nombre||""} · ${p.titulo}`;$("dCli").showModal();drawStars()}
+$("fCli").addEventListener("submit",e=>{
+ if(e.submitter?.value!=="ok"||!cliCtx)return;const p=cliCtx,row={contrato_id:p.ctr.id,cliente_id:p.clienteId,estrellas:rateVal,publicacion_precisa:$("cPrec").checked,buen_trato:$("cTrato").checked,comentario:$("cComent").value.trim()||null};
+ run(async()=>chk(await sb.from("calificaciones_cliente").insert(row)),"Calificación enviada. Otros prestadores la van a ver.");
+});
+function openUser(){
+ $("fUser").reset();$("uZona").innerHTML=ZONAS.map(z=>`<option>${z}</option>`).join("");
+ $("uOficios").innerHTML=OFICIOS.map((o,i)=>`<label><input type="checkbox" value="${o}" id="uo${i}">${o}</label>`).join("");
+ $("uOficiosBox").hidden=true;$("dUser").showModal();
+}
+$("uTipo").addEventListener("change",e=>$("uOficiosBox").hidden=e.target.value!=="prestador");
+$("fUser").addEventListener("submit",e=>{
+ if(e.submitter?.value!=="ok")return;
+ const nombre=$("uNombre").value.trim(),tipo=$("uTipo").value,email=$("uEmail").value.trim(),password=$("uPass").value;
+ const of=[...$("uOficios").querySelectorAll("input:checked")].map(i=>i.value);
+ const err=!nombre?"Escribí tu nombre.":!/^\S+@\S+\.\S+$/.test(email)?"Escribí un email válido.":password.length<8?"La contraseña tiene que tener al menos 8 caracteres.":tipo==="prestador"&&!of.length?"Elegí al menos un oficio.":"";
+ if(err){e.preventDefault();toast(err);return}
+ let pend=false;S.view="panel";
+ run(async()=>{if(S.cur)await sb.auth.signOut();const r=chk(await sb.auth.signUp({email,password,options:{data:{nombre,tipo,zona:$("uZona").value,oficios:of}}}));pend=!r.session},
+  ()=>pend?"Te mandamos un email para confirmar la cuenta. Después entrá con tu email y contraseña.":`Bienvenido a Athos, ${nombre}`).then(ok=>{if(!ok)$("dUser").showModal()});
+});
+function openLogin(){$("fLogin").reset();$("dLogin").showModal();$("lEmail").focus()}
+$("fLogin").addEventListener("submit",e=>{
+ if(e.submitter?.value!=="ok")return;
+ const email=$("lEmail").value.trim(),password=$("lPass").value;
+ if(!email||!password){e.preventDefault();toast("Completá email y contraseña.");return}
+ S.view="panel";
+ run(async()=>chk(await sb.auth.signInWithPassword({email,password})),()=>`Hola, ${me().nombre.split(" ")[0]}`).then(ok=>{if(!ok)$("dLogin").showModal()});
+});
+document.addEventListener("visibilitychange",()=>{if(document.hidden||busy||document.querySelector("dialog[open]"))return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if($("pTit")?.value||$("pDesc")?.value)return;pull().then(render).catch(()=>{})});
+
+$("main").innerHTML=`<div class="empty">Conectando con Athos…</div>`;
+pull().then(render).catch(e=>{$("main").innerHTML=`<div class="empty">${esc(nice(e))}</div>`});
+}
+
+</script>
+</body>
+</html>
