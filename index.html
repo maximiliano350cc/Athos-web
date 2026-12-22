@@ -111,6 +111,10 @@ button.danger{background:#e8453c;color:#fff}
 .tuer{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:24px}.tuer .big{display:flex;align-items:center;gap:10px}.tuer .big svg{width:34px;height:34px;color:var(--blue)}.tuer details{flex-basis:100%}.tuer summary{cursor:pointer;font-weight:700;min-height:32px}
 .nut{display:inline-flex;align-items:center;gap:5px;font-weight:700}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}.figs>div{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:16px;padding:14px}
+.comg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:16px}.comg .card{display:flex;flex-direction:column;gap:12px}
+.asp{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px}.asp .meter{width:100%}
+.cta{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:15px}.cta b{text-align:end}.cta .tot{border-top:1px solid var(--line);padding-top:8px;font-weight:800}
+.ln{border-top:1px solid var(--line);padding-top:12px}
 .prog{display:grid;gap:8px;background:var(--soft);border-radius:14px;padding:14px;font-size:14px}.prog .meter{width:100%}
 .ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ab b{font-size:13px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -129,13 +133,13 @@ button.danger{background:#e8453c;color:#fff}
 
 <dialog id="dUser"><form method="dialog" id="fUser">
  <h2>Crear tu cuenta</h2>
- <label for="uNombre">Nombre y apellido</label><input id="uNombre" required autocomplete="name">
+ <label for="uNombre">Nombre y apellido, o nombre del comercio</label><input id="uNombre" required autocomplete="name">
  <label for="uEmail">Email</label><input id="uEmail" type="email" required autocomplete="email">
  <label for="uPass">Contraseña (mínimo 8 caracteres)</label><input id="uPass" type="password" required minlength="8" autocomplete="new-password">
  <label for="uTipo">Tipo de cuenta</label>
- <select id="uTipo"><option value="cliente">Cliente: necesito servicios</option><option value="prestador">Prestador: ofrezco servicios</option></select>
+ <select id="uTipo"><option value="cliente">Cliente: necesito servicios</option><option value="prestador">Prestador: ofrezco servicios</option><option value="comercio">Comercio: vendo materiales e insumos</option></select>
  <label for="uZona">Zona</label><select id="uZona"></select>
- <div id="uOficiosBox" hidden><label>Oficios que ofrecés</label><div class="chips" id="uOficios"></div></div>
+ <div id="uOficiosBox" hidden><label id="uOfLbl">Oficios que ofrecés</label><div class="chips" id="uOficios"></div></div>
  <div class="row" style="margin-top:20px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Crear cuenta</button></div>
 </form></dialog>
 
@@ -240,6 +244,23 @@ button.danger{background:#e8453c;color:#fff}
  <div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Confirmar y liberar pago</button></div>
 </form></dialog>
 
+<dialog id="dCom"><form method="dialog" id="fCom">
+ <h2>Avisar una compra</h2>
+ <p class="muted" id="comWho"></p>
+ <label for="comDet">¿Qué compraste?</label><input id="comDet" maxlength="200" placeholder="Ej: cable de 2,5 y un disyuntor">
+ <label for="comMonto">Monto total ($)</label><input id="comMonto" type="number" min="1" step="1" inputmode="numeric">
+ <p class="muted">El comercio confirma la compra y después lo podés calificar. El pago lo hacés directamente en el comercio.</p>
+ <div class="row"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Avisar compra</button></div>
+</form></dialog>
+
+<dialog id="dCal"><form method="dialog" id="fCal">
+ <h2>Calificá al comercio</h2>
+ <p class="muted" id="calWho"></p>
+ <div id="calRows"></div>
+ <label for="calTxt">Comentario (opcional)</label><textarea id="calTxt" maxlength="500"></textarea>
+ <div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Enviar calificación</button></div>
+</form></dialog>
+
 <script src="supabase.js"></script>
 <script>
 {
@@ -296,7 +317,7 @@ const today=()=>{const d=new Date();return d.toLocaleDateString("es-AR")};
 const SB_URL="https://fzdjbwiagcfzrlhnakao.supabase.co",SB_KEY="sb_publishable_k2p6tKvyb-Zo33EvRBE04Q_HUcaRUhU";
 const sb=window.supabase?.createClient?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
 // Cuentas de muestra para probar el circuito (todas con la misma contraseña de demo)
-const DEMO=[["maxi","Maxi Fernández","cliente"],["laura","Laura Gómez","cliente"],["pablo","Pablo Ríos","cliente"],["jorge","Jorge Benítez","plomero y gasista"],["diego","Diego Paz","jardinería"],["claudia","Claudia Sosa","electricista"],["lucas","Lucas Medina","plomero sin verificar"]];
+const DEMO=[["maxi","Maxi Fernández","cliente"],["laura","Laura Gómez","cliente"],["pablo","Pablo Ríos","cliente"],["jorge","Jorge Benítez","plomero y gasista"],["diego","Diego Paz","jardinería"],["claudia","Claudia Sosa","electricista"],["lucas","Lucas Medina","plomero sin verificar"],["chispa","Electro Chispa","comercio que paga 3%"],["lagota","Sanitarios La Gota","comercio fundador"]];
 const DEMO_PASS="athosdemo",DEMO_DOM="@athos-demo.com";
 let S={cur:null,view:"panel",users:[],pedidos:[],incidentes:[],movs:[],atos:0,gal:{},modFail:false,email:""},busy=false;
 const rows=r=>{if(r.error)console.warn(r.error.message);return r.data||[]};
@@ -306,10 +327,10 @@ async function pull(){
  if(!sb){S.err="No se pudo cargar la conexión con la base de datos de Athos.";return}
  const {data:{session}}=await sb.auth.getSession();
  const uid=session?.user?.id||null;S.email=session?.user?.email||"";
- const [pr,info,cp,cat,ref,fig]=(await Promise.all([sb.from("profiles").select("*"),sb.rpc("info_prestadores"),sb.from("calificaciones_prestador").select("contrato_id,prestador_id,estrellas,comentario"),sb.from("servicios_fijos").select("*").order("precio"),sb.rpc("precio_referencia"),sb.rpc("figura_mes")])).map(rows);
- S.cat=cat;S.ref=ref;S.fig=fig;
- let ped=[],ofs=[],ctr=[],msg=[],pf=[],port=[],cc=[],ver=[],inc=[],res=[],tf=[],tu=[];
- if(uid)[ped,ofs,ctr,msg,pf,port,cc,ver,inc,res,tf,tu]=(await Promise.all([
+ const [pr,info,cp,cat,ref,fig,coms,mej]=(await Promise.all([sb.from("profiles").select("*"),sb.rpc("info_prestadores"),sb.from("calificaciones_prestador").select("contrato_id,prestador_id,estrellas,comentario"),sb.from("servicios_fijos").select("*").order("precio"),sb.rpc("precio_referencia"),sb.rpc("figura_mes"),sb.rpc("info_comercios"),sb.rpc("mejores_comercios")])).map(rows);
+ S.cat=cat;S.ref=ref;S.fig=fig;S.mej=mej;S.com=Object.fromEntries(coms.map(c=>[c.id,c]));
+ let ped=[],ofs=[],ctr=[],msg=[],pf=[],port=[],cc=[],ver=[],inc=[],res=[],tf=[],tu=[],bu=[],bc=[],pm=[],ap=[];
+ if(uid)[ped,ofs,ctr,msg,pf,port,cc,ver,inc,res,tf,tu,bu,bc,pm,ap]=(await Promise.all([
   sb.from("pedidos").select("*").order("created_at"),
   sb.from("ofertas").select("*").order("created_at"),
   sb.from("contratos").select("*").order("created_at"),
@@ -321,7 +342,11 @@ async function pull(){
   sb.from("incidentes").select("*"),
   sb.rpc("resumen_ofertas"),
   sb.from("trabajo_fotos").select("*").order("created_at"),
-  sb.from("tuercas_mov").select("*").order("created_at")])).map(rows);
+  sb.from("tuercas_mov").select("*").order("created_at"),
+  sb.from("compras").select("*").order("created_at"),
+  sb.from("calificaciones_comercio").select("*"),
+  sb.from("premios_comercio").select("*").order("mes"),
+  sb.from("aportes").select("*").order("created_at")])).map(rows);
  else port=rows(await sb.from("portfolio_fotos").select("*").eq("estado","autorizada"));
  const paths=[...pf.map(f=>f.path),...tf.map(f=>f.path),...msg.map(m=>m.foto_path).filter(Boolean),...port.map(f=>f.path)],url={};
  if(paths.length){const {data}=await sb.storage.from("fotos").createSignedUrls(paths,3600);(data||[]).forEach(d=>{if(d.signedUrl)url[d.path]=d.signedUrl})}
@@ -351,6 +376,7 @@ async function pull(){
  const lib=ctr.filter(c=>c.estado==="liberado");
  S.movs=lib.map(c=>({fecha:new Date(c.created_at).toLocaleDateString("es-AR"),titulo:ped.find(p=>p.id===c.pedido_id)?.titulo||"",prestador:um[c.prestador_id]?.nombre||"",monto:+c.monto,comision:+c.comision}));
  S.atos=lib.reduce((a,c)=>a+ +c.comision,0);
+ S.compras=bu.map(b=>({...b,monto:+b.monto,comision:+b.comision,cal:bc.find(x=>x.compra_id===b.id)}));S.premios=pm;S.aportes=ap;
  S.tuercas=tu.map(t=>({clienteId:t.cliente_id,n:t.cantidad,t:Date.parse(t.created_at),titulo:ped.find(p=>p.id===ctr.find(c=>c.id===t.contrato_id)?.pedido_id)?.titulo||"Trabajo"}));
  S.incidentes=inc.map(i=>({zona:i.zona,tipo:i.tipo,t:Date.parse(i.created_at),prestadorId:i.prestador_id}));
  Object.assign(S,{cur:uid&&um[uid]?uid:null,users,pedidos,err:null});
@@ -481,7 +507,7 @@ function provScore(p,cat){const rs=p.resp==null?.5:Math.max(0,1-p.resp/600);retu
 
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2600)}
 
-const VIEWS=[["panel","Inicio"],["ranking","Ranking de prestadores"],["admin","Panel interno"],["esquema","Cómo funciona"]];
+const VIEWS=[["panel","Inicio"],["ranking","Ranking de prestadores"],["comercios","Comercios"],["admin","Panel interno"],["esquema","Cómo funciona"]];
 const FLOWS=[
  ["Cliente (pide el servicio)",[
   ["Se registra","Email o Google, valida su celular con un código por SMS."],
@@ -538,6 +564,7 @@ function viewEsquema(){
   <div><b>Llaves</b><div class="muted">Premian la trayectoria. Una vez ganadas, no se pierden.</div><table><thead><tr><th>Llave</th><th>Trabajos</th><th>Calificación</th></tr></thead><tbody>${Object.entries(LLAVES).map(([k,[,t,c]])=>`<tr><td>${llavePill(k)}</td><td>${num(t)}</td><td>${c}</td></tr>`).join("")}</tbody></table></div>
   <div class="stack"><div><b>Figura del mes</b><div class="muted">El mejor prestador de cada rubro y zona gana una orden de compra en un comercio de su rubro y un lugar destacado durante el mes siguiente. No hay sorteos: se gana por puntaje.</div></div><div><b>Tuercas para los clientes</b><div class="muted">El cliente suma 1 tuerca cada ${money(TUERCA)} que paga por Athos. Después las canjea por premios que aportan los comercios asociados. El catálogo todavía se está armando.</div></div></div>
   </div></section>
+ <section class="card stack"><h3>Comercios asociados</h3><div class="kpis">${[["Se suman gratis",`Los primeros ${num(FUND)} comercios no pagan nunca. Después, Athos cobra un ${COMP*100}% por la gestión sobre lo que venden a los prestadores.`],["Dan un descuento","Lo ven solo los prestadores verificados, en los comercios de su rubro."],["Los califican","El prestador avisa la compra, el comercio la confirma y después puntúa producto, atención, stock y entrega."],["El mejor recupera su gestión","El mejor proveedor de cada mes tiene a favor, para el mes siguiente, todo lo que pagó de gestión."],["Aportan premios","Al menos una orden de compra y un premio adicional por año, más productos o vouchers para el catálogo de tuercas."]].map(([a,b])=>`<div><b>${a}</b><div class="muted">${b}</div></div>`).join("")}</div></section>
  <section class="card"><h3>Seguridad</h3><div class="kpis" style="margin-top:12px">${SEG.map(([a,b])=>`<div><b>${a}</b><div class="muted">${b}</div></div>`).join("")}</div></section>
  </div>`;
 }
@@ -547,11 +574,12 @@ function render(){
  const m=$("main");
  if(S.err)m.innerHTML=`<div class="empty">${esc(S.err)}</div>`;
  else if(S.view==="ranking")m.innerHTML=viewRanking();
+ else if(S.view==="comercios")m.innerHTML=viewComercios();
  else if(S.view==="admin")m.innerHTML=viewAdmin();
  else if(S.view==="esquema")m.innerHTML=viewEsquema();
  else if(isVisit())m.innerHTML=viewVisit();
  else if(me().tipo==="admin")m.innerHTML=viewAdmin();
- else{const u=me(),f=u.nombre.split(" ")[0];setTimeout(()=>{if($("pQ")&&!$("pQ").innerHTML)drawQ()});m.innerHTML=`<div class="hello"><h1>Hola, ${esc(f)}</h1><p>${u.tipo==="cliente"?"Publicá lo que necesitás y elegí entre las mejores ofertas.":"Estos son los pedidos de tus rubros. Ofertá y sumá reputación."}</p></div>`+(u.tipo==="cliente"?cajaTuercas(u)+viewCliente():viewPrestador())}
+ else{const u=me(),f=u.tipo==="comercio"?u.nombre:u.nombre.split(" ")[0];setTimeout(()=>{if($("pQ")&&!$("pQ").innerHTML)drawQ()});m.innerHTML=`<div class="hello"><h1>Hola, ${esc(f)}</h1><p>${u.tipo==="comercio"?"Confirmá las compras de los prestadores y mirá cómo te califican.":u.tipo==="cliente"?"Publicá lo que necesitás y elegí entre las mejores ofertas.":"Estos son los pedidos de tus rubros. Ofertá y sumá reputación."}</p></div>`+(u.tipo==="comercio"?viewComercio():u.tipo==="cliente"?cajaTuercas(u)+viewCliente():viewPrestador())}
 }
 
 function viewVisit(){const logo=document.querySelector(".logo svg")?.outerHTML||"";
@@ -559,7 +587,8 @@ function viewVisit(){const logo=document.querySelector(".logo svg")?.outerHTML||
  <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:24px">
  ${[["Publicás tu pedido","Con fotos y las medidas que te pidamos. Es gratis."],["Recibís presupuestos","Por licitación, comparando propuestas, o por subasta, al mejor precio."],["Elegís con datos","Calificaciones reales, identidad verificada y matrícula validada."],["Pagás protegido","Athos guarda el pago y lo libera cuando confirmás el trabajo."]].map(([a,b],i)=>`<div class="card"><span class="pill">${i+1}</span><h3 style="margin-top:10px">${a}</h3><p class="muted" style="margin:6px 0 0">${b}</p></div>`).join("")}</div>
  <section class="card stack" style="margin-top:24px"><h2>Rubros</h2><div class="chips">${OFICIOS.map(o=>`<span class="pill">${esc(o)}</span>`).join("")}</div>
- <p class="muted" style="margin:0">¿Sos prestador? Registrarte es gratis. Te verificamos cuando mandás tu primera oferta y Athos cobra solo un ${COM*100}% de cada trabajo.</p></section>`}
+ <p class="muted" style="margin:0">¿Sos prestador? Registrarte es gratis. Te verificamos cuando mandás tu primera oferta y Athos cobra solo un ${COM*100}% de cada trabajo.</p>
+ <div class="row"><p class="muted" style="margin:0;flex:1 1 260px">¿Tenés un corralón, una ferretería o una casa de materiales? Los primeros ${num(FUND)} comercios quedan gratis para siempre.</p><button data-signup="comercio">Sumar mi comercio</button></div></section>`}
 function estadoPill(p){
  return {cancelado:`<span class="pill">Cancelado</span>`,revision:`<span class="pill o">En revisión por Athos</span>`,rechazado:`<span class="pill o">No publicado</span>`,abierto:`<span class="pill">Recibiendo ofertas</span>`,pagado:`<span class="pill o">Pagado · trabajo en curso</span>`,terminado:`<span class="pill g">Terminado</span>`}[p.estado];
 }
@@ -672,6 +701,54 @@ function pedidoPrestador(p,u){
  </article>`;
 }
 
+// ---- Comercios asociados
+const COMP=0.03,FUND=1000; // comisión por gestión y cupo de comercios gratis para siempre
+const ASP=[["producto","Calidad del producto"],["atencion","Atención"],["stock","Stock"],["entrega","Entrega"]];
+const comList=()=>S.users.filter(u=>u.tipo==="comercio"&&!u.susp&&S.com[u.id]).map(u=>({...u,c:S.com[u.id]})).sort((a,b)=>b.c.puntos-a.c.puntos||b.c.compras-a.c.compras);
+const mesDe=t=>new Date(Date.parse(t)-3*36e5).toISOString().slice(0,7);
+const mesHoy=()=>mesDe(new Date().toISOString()),mesPrev=()=>{const[y,m]=mesHoy().split("-").map(Number);return m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,"0")}`};
+const ultMej=()=>(S.mej||[])[0];
+const mejPill=id=>{const m=ultMej();return m&&m.comercio_id===id?`<span class="pill fig">★ Mejor proveedor de ${mesTxt(m.mes)}</span>`:""};
+const compraDe=(id,k)=>(S.compras||[]).filter(b=>b[k]===id);
+// Cuenta del comercio: lo que pagó en el mes que ganó queda a favor desde el mes siguiente
+function cuenta(id){const conf=compraDe(id,"comercio_id").filter(b=>b.estado==="confirmada"),pr=(S.premios||[]).filter(x=>x.comercio_id===id),g={};
+ conf.forEach(b=>{const m=mesDe(b.confirmada_at),x=g[m]||={m,n:0,v:0,com:0};x.n++;x.v+=b.monto;x.com+=b.comision});
+ let favor=0;const usados=new Set();const l=Object.values(g).sort((a,b)=>a.m<b.m?-1:1).map(x=>{pr.forEach(q=>{const k=q.mes.slice(0,7);if(k<x.m&&!usados.has(k)){usados.add(k);favor+=+q.credito}});const des=Math.min(favor,x.com);favor-=des;return{...x,des,pagar:x.com-des}});
+ pr.forEach(q=>{if(!usados.has(q.mes.slice(0,7)))favor+=+q.credito});return{l,favor}}
+const aspectos=c=>`<div class="asp">${ASP.map(([k,l])=>`<span>${l}</span><div class="meter"><i style="width:${(c[k]||0)*20}%"></i></div><b>${c[k]!=null?dec(+c[k]):"–"}</b>`).join("")}</div>`;
+function comCard(u,i,yo){const c=u.c;return `<article class="card"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:${avc(u.id)}">${esc(ini(u.nombre))}</div><div><h3>${i+1}. ${esc(u.nombre)}</h3><div class="muted">${esc(u.zona)}</div></div></div>
+ <div class="chips">${mejPill(u.id)}${c.descuento?`<span class="pill g">${c.descuento}% de descuento</span>`:""}${u.oficios.map(o=>`<span class="pill">${esc(o)}</span>`).join("")}</div>
+ ${c.ncalif?`<div><span class="stars">${stars(+c.calif)}</span> <b>${dec(+c.calif)}</b> <span class="muted">· ${num(c.compras)} compra${c.compras===1?"":"s"} · puntaje ${c.puntos}</span></div>${aspectos(c)}`:`<div class="muted">Comercio nuevo. Todavía no tiene calificaciones.</div>`}
+ ${yo?`<span class="sp"></span><button class="blue" data-comprar="${u.id}">Avisar una compra</button>`:""}</article>`}
+function misCompras(u){const l=compraDe(u.id,"prestador_id").slice().reverse();if(!l.length)return"";
+ return `<section class="card stack"><h2>Mis compras</h2>${l.slice(0,10).map(b=>`<div class="row ln"><div><b>${esc(b.detalle)}</b><div class="muted">${esc(U(b.comercio_id)?.nombre||"Comercio")} · ${new Date(b.confirmada_at||b.created_at).toLocaleDateString("es-AR")}</div></div><span class="sp"></span><b>${money(b.monto)}</b>${b.estado==="pendiente"?`<span class="pill">Esperando al comercio</span>`:b.estado==="rechazada"?`<span class="pill o">El comercio no la reconoció</span>`:b.cal?`<span class="pill g">Calificaste con ${dec((b.cal.producto+b.cal.atencion+b.cal.stock+b.cal.entrega)/4)}</span>`:`<button class="blue" data-calcom="${b.id}">Calificar</button>`}</div>`).join("")}</section>`}
+function viewComercios(){const u=me(),pr=u.tipo==="prestador",l=comList(),g=ultMej(),w=g&&U(g.comercio_id);
+ const mios=pr?l.filter(x=>x.oficios.some(o=>u.oficios.includes(o))):l,otros=pr?l.filter(x=>!mios.includes(x)):[];const pos=x=>l.indexOf(x);const yo=pr&&!u.susp&&verOk(u);
+ return `<div class="stack"><div class="row"><h2>Comercios asociados</h2><span class="sp"></span>${isVisit()?`<button class="blue" data-signup="comercio">Sumar mi comercio</button>`:""}</div>
+ <p class="muted" style="max-width:75ch">Casas de materiales e insumos con descuento para los prestadores verificados de Athos. El ranking lo arman los prestadores: después de cada compra califican producto, atención, stock y entrega. Puntaje = 80% calificación + 20% cantidad de prestadores que compraron.</p>
+ ${pr&&!verOk(u)?`<div class="rep"><span>Para usar los descuentos tenés que completar tu verificación. Te la pedimos con tu primera oferta.</span></div>`:""}
+ ${w?`<section class="card row"><div class="av" style="background:${avc(w.id)}">${esc(ini(w.nombre))}</div><div style="flex:1 1 220px"><h3>Mejor proveedor de ${mesTxt(g.mes)}: ${esc(w.nombre)}</h3><div class="muted">El mejor calificado del mes recupera todo lo que pagó de gestión, como saldo a favor para el mes siguiente.</div></div></section>`:""}
+ ${pr?misCompras(u):""}
+ ${pr&&mios.length?`<h3>Para tus rubros</h3>`:""}${l.length?`<div class="comg">${mios.map(x=>comCard(x,pos(x),yo)).join("")}</div>${otros.length?`<h3>Otros comercios</h3><div class="comg">${otros.map(x=>comCard(x,pos(x),yo)).join("")}</div>`:""}`:`<div class="empty">Todavía no hay comercios asociados.</div>`}</div>`}
+const APT={orden:"Orden de compra del año",anual:"Premio adicional del año",catalogo:"Producto o voucher para el catálogo de tuercas"};
+function viewComercio(){const u=me(),c=S.com[u.id]||{},l=compraDe(u.id,"comercio_id"),pen=l.filter(b=>b.estado==="pendiente"),ok=l.filter(b=>b.estado==="confirmada").reverse(),ct=cuenta(u.id),act=ct.l.find(x=>x.m===mesHoy())||{com:0,des:0,pagar:0,v:0,n:0},pos=comList().findIndex(x=>x.id===u.id)+1,ap=(S.aportes||[]).filter(a=>a.comercio_id===u.id);
+ return `<div class="grid"><section class="card stack"><div class="row" style="flex-wrap:nowrap"><div class="av" style="background:${avc(u.id)}">${esc(ini(u.nombre))}</div><div><h2>${esc(u.nombre)}</h2><div class="muted">${esc(u.zona)}</div></div></div>
+  <div class="chips">${mejPill(u.id)}${c.fundador?`<span class="pill g">Fundador · gratis para siempre</span>`:`<span class="pill">Gestión ${COMP*100}%</span>`}${u.oficios.map(o=>`<span class="pill">${esc(o)}</span>`).join("")}</div>
+  ${c.ncalif?`<div><span class="stars" style="font-size:22px">${stars(+c.calif)}</span> <b>${dec(+c.calif)}</b> <span class="muted">(${c.ncalif} calificaci${c.ncalif===1?"ón":"ones"})</span></div>${aspectos(c)}<div class="muted">Estás en el puesto ${pos} de ${comList().length}, con ${c.puntos} puntos.</div>`:`<div class="muted">Todavía no tenés calificaciones. Aparecen cuando un prestador califica una compra confirmada.</div>`}
+  <form id="fDesc" class="row" style="align-items:end"><div style="flex:1 1 150px"><label for="cDesc">Descuento para prestadores (%)</label><input id="cDesc" type="number" min="0" max="50" step="1" required value="${c.descuento||0}"></div><button class="blue">Guardar</button></form></section>
+ <div class="stack">${u.susp?`<div class="rep bad"><span><b>Cuenta suspendida.</b> Escribinos para resolverlo.</span></div>`:""}
+ <section class="card stack"><h2>Compras para confirmar</h2>${pen.length?pen.map(b=>`<div class="row ln"><div><b>${esc(b.detalle)}</b><div class="muted">${esc(U(b.prestador_id)?.nombre||"Prestador")} · ${new Date(b.created_at).toLocaleDateString("es-AR")}</div></div><span class="sp"></span><b>${money(b.monto)}</b><button data-cno="${b.id}">No la reconozco</button><button class="blue" data-cok="${b.id}">Confirmar</button></div>`).join(""):`<div class="muted">No hay compras pendientes. Cuando un prestador avise una compra, la vas a ver acá.</div>`}</section>
+ <section class="card stack"><h2>Tu cuenta de ${MESES[+mesHoy().slice(5)-1]}</h2><div class="cta"><span>Ventas a prestadores de Athos (${act.n})</span><b>${money(act.v)}</b><span>Gestión de Athos${c.fundador?", gratis por ser fundador":` (${COMP*100}%)`}</span><b>${money(act.com)}</b>${act.des?`<span>Saldo a favor por ser el mejor del mes</span><b style="color:var(--ok)">– ${money(act.des)}</b>`:""}<span class="tot">A pagar</span><b class="tot">${money(act.pagar)}</b>${ct.favor?`<span class="muted">Te queda a favor</span><b class="muted">${money(ct.favor)}</b>`:""}</div>
+  ${ct.l.length>1?`<details><summary>Ver meses anteriores</summary><table class="stack2"><thead><tr><th>Mes</th><th>Ventas</th><th>Gestión</th><th>A favor usado</th><th>A pagar</th></tr></thead><tbody>${ct.l.filter(x=>x.m!==mesHoy()).reverse().map(x=>`<tr><td>${mesTxt(x.m)} ${x.m.slice(0,4)}</td><td>${money(x.v)}</td><td>${money(x.com)}</td><td>${money(x.des)}</td><td>${money(x.pagar)}</td></tr>`).join("")}</tbody></table></details>`:""}</section>
+ <section class="card stack"><h2>Lo que aportás a los premios</h2><p class="muted" style="margin:0">Todos los comercios dan al menos una orden de compra por año y un premio adicional. También podés sumar productos o vouchers para el catálogo de tuercas. Van siempre a los mejor calificados: no hay sorteos.</p>
+  ${ap.map(a=>`<div class="row ln"><div><b>${esc(a.detalle)}</b><div class="muted">${APT[a.tipo]||""}</div></div><span class="sp"></span>${a.valor?`<b>${money(+a.valor)}</b>`:""}<button class="link" data-apdel="${a.id}">Quitar</button></div>`).join("")}
+  ${ap.some(a=>a.tipo==="orden")?"":`<div class="rep"><span>Todavía te falta la orden de compra de este año.</span></div>`}
+  <form id="fAp" class="row ln" style="align-items:end"><div style="flex:1 1 200px"><label for="apTipo">Qué aportás</label><select id="apTipo">${Object.entries(APT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div><div style="flex:1 1 200px"><label for="apDet">Detalle</label><input id="apDet" required maxlength="200" placeholder="Ej: agujereadora"></div><div style="flex:1 1 130px"><label for="apVal">Valor ($)</label><input id="apVal" type="number" min="1" inputmode="numeric"></div><button class="pri">Sumar</button></form></section>
+ ${ok.length?`<section class="card stack"><h2>Últimas ventas</h2>${ok.slice(0,8).map(b=>`<div class="ln"><div class="row"><b>${esc(b.detalle)}</b><span class="muted">${esc(U(b.prestador_id)?.nombre||"")}</span><span class="sp"></span><b>${money(b.monto)}</b></div>${b.cal?`<div class="muted"><span class="stars">${stars((b.cal.producto+b.cal.atencion+b.cal.stock+b.cal.entrega)/4)}</span>${b.cal.comentario?` “${esc(b.cal.comentario)}”`:""}</div>`:`<div class="muted">Todavía sin calificar</div>`}</div>`).join("")}</section>`:""}</div></div>`}
+function adminComercios(){const l=comList(),cer=(S.mej||[]).some(m=>m.mes.slice(0,7)===mesPrev()),mp=mesTxt(mesPrev());
+ return `<h2 style="margin-top:12px">Comercios asociados</h2><section class="card stack"><div class="row"><div style="flex:1 1 260px"><b>Mejor proveedor de ${mp}</b><div class="muted">${cer?`Ya está cerrado: ganó ${esc(U(S.mej.find(m=>m.mes.slice(0,7)===mesPrev()).comercio_id)?.nombre||"")}.`:"Al cerrar el mes, Athos elige al mejor calificado y le deja a favor todo lo que pagó de gestión."}</div></div><button class="blue" data-cerrar="1"${cer?" disabled style=\"opacity:.5;cursor:default\"":""}>${cer?"Mes cerrado":`Cerrar ${mp} y premiar`}</button></div>
+ <table class="stack2"><thead><tr><th>Comercio</th><th>Calificación</th><th>Ventas</th><th>Gestión</th><th>Aportes</th></tr></thead><tbody>${l.map(x=>{const b=compraDe(x.id,"comercio_id").filter(k=>k.estado==="confirmada"),a=(S.aportes||[]).filter(k=>k.comercio_id===x.id);return `<tr><td>${esc(x.nombre)}<div class="muted">${x.c.fundador?"Fundador, gratis":`Paga ${COMP*100}%`}</div></td><td>${x.c.ncalif?`${dec(+x.c.calif)} · puntaje ${x.c.puntos}`:"–"}</td><td>${money(b.reduce((q,k)=>q+k.monto,0))}</td><td>${money(cuenta(x.id).l.reduce((q,k)=>q+k.pagar,0))}</td><td>${a.length?a.map(k=>`${esc(k.detalle)}${k.valor?` (${money(+k.valor)})`:""}`).join("<br>"):`<span class="pill o">Falta la orden de compra</span>`}</td></tr>`}).join("")}</tbody></table>
+ <p class="muted" style="margin:0">Los primeros ${num(FUND)} comercios quedan gratis para siempre. Hoy hay ${num(l.filter(x=>x.c.fundador).length)}.</p></section>`}
 function figuras(){const g={};(S.fig||[]).forEach(f=>{const u=U(f.prestador_id);if(u)(g[f.prestador_id+"|"+f.rubro]||={u,f,z:[]}).z.push(f.zona)});const l=Object.values(g);if(!l.length)return"";
  const y=a=>a.length>1?a.slice(0,-1).join(", ")+" y "+a[a.length-1]:a[0];
  return `<section class="card stack"><h3>Figuras de ${mesTxt(l[0].f.mes)}</h3><p class="muted" style="margin:0">El mejor puntaje del mes en cada rubro y zona. Se lleva una orden de compra en un comercio de su rubro y un lugar destacado en Athos durante el mes siguiente.</p>
@@ -702,9 +779,10 @@ function viewAdmin(){
  <p class="muted" style="margin:0">Cada foto (pedidos, chat y trabajos terminados) pasa por un filtro automático antes de subirse: desnudos o contenido sexual, menores, caras, violencia o armas y datos privados visibles. Si algo da positivo, la foto no se sube. Proveedor elegido: Google Cloud Vision (detección de contenido inapropiado y de caras). Las primeras 1.000 fotos por mes son gratis y después cuesta US$ 1,50 cada 1.000, según su página de precios. En esta versión se simula y siempre aprueba, salvo que actives el rechazo con este botón; en la versión real la consulta a Google la hace el servidor de Athos, para que la clave no quede expuesta.</p></section>
  <section class="card stack"><div class="row"><h3>Usuarios</h3></div><p class="muted" style="margin:0">Cada persona se registra sola con "Crear cuenta". Desde acá el operador cambia la zona, suspende o da de baja.</p>
  <table class="stack2"><thead><tr><th>Usuario</th><th>Tipo</th><th>Zona</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
- ${S.users.filter(u=>u.tipo!=="admin").map(u=>`<tr><td>${esc(u.nombre)}</td><td>${u.tipo==="cliente"?"Cliente":"Prestador"}</td><td><select data-uzona="${esc(u.id)}" aria-label="Zona de ${esc(u.nombre)}">${ZONAS.map(z=>`<option${z===u.zona?" selected":""}>${z}</option>`).join("")}</select></td><td>${u.susp?`<span class="pill o">Suspendido</span>`:u.tipo==="prestador"?verPill(u):(u.telOk?`<span class="pill g">Celular verificado</span>`:`<span class="pill">Activo</span>`)}</td><td><div class="row" style="gap:6px"><button data-susp="${esc(u.id)}">${u.susp?"Reactivar":"Suspender"}</button><button data-del="${esc(u.id)}"${delArm===u.id?' class="danger"':""}>${delArm===u.id?"¿Seguro? Tocá de nuevo":"Dar de baja"}</button></div></td></tr>`).join("")}
+ ${S.users.filter(u=>u.tipo!=="admin").map(u=>`<tr><td>${esc(u.nombre)}</td><td>${{cliente:"Cliente",prestador:"Prestador",comercio:"Comercio"}[u.tipo]}</td><td><select data-uzona="${esc(u.id)}" aria-label="Zona de ${esc(u.nombre)}">${ZONAS.map(z=>`<option${z===u.zona?" selected":""}>${z}</option>`).join("")}</select></td><td>${u.susp?`<span class="pill o">Suspendido</span>`:u.tipo==="prestador"?verPill(u):(u.telOk?`<span class="pill g">Celular verificado</span>`:`<span class="pill">Activo</span>`)}</td><td><div class="row" style="gap:6px"><button data-susp="${esc(u.id)}">${u.susp?"Reactivar":"Suspender"}</button><button data-del="${esc(u.id)}"${delArm===u.id?' class="danger"':""}>${delArm===u.id?"¿Seguro? Tocá de nuevo":"Dar de baja"}</button></div></td></tr>`).join("")}
  </tbody></table><p class="muted" style="margin:0">Dar de baja bloquea la cuenta y borra sus pedidos y ofertas abiertos. Los contratos en curso hay que resolverlos antes. El historial de pagos se conserva.</p></section>
  ${(()=>{const cs=S.pedidos.filter(p=>!p.hist&&(p.estado==="pagado"||p.estado==="terminado")).reverse();return `<section class="card stack"><h3>Contratos</h3>${cs.length?`<table class="stack2"><thead><tr><th>Trabajo</th><th>Cliente</th><th>Prestador</th><th>Monto</th><th>Estado</th><th>Moderación</th></tr></thead><tbody>${cs.map(p=>{const o=p.ofertas.find(x=>x.id===p.elegida);return `<tr><td>${esc(p.titulo)}</td><td>${esc(U(p.clienteId)?.nombre)}</td><td>${esc(U(o.prestadorId)?.nombre)}</td><td>${money(o.precio)}</td><td>${p.estado==="pagado"?`<span class="pill o">Pago retenido</span>`:`<span class="pill g">Liberado</span>`}</td><td>${p.estado==="pagado"?`<div class="row" style="gap:6px"><button data-refund="${p.id}">Reembolsar al cliente</button><button class="blue" data-release="${p.id}">Liberar pago</button></div>`:"—"}</td></tr>`}).join("")}</tbody></table>`:`<div class="empty">Todavía no hay contratos. Contratá una oferta como cliente para verlo acá.</div>`}<p class="muted" style="margin:0">Para resolver reclamos: el operador puede devolverle la plata al cliente o liberarla al prestador.</p></section>`})()}
+ ${adminComercios()}
  <h2 style="margin-top:12px">Cómo gana Athos</h2><p class="muted">Cada pago pasa por la plataforma. Cuando el cliente confirma el trabajo, Athos se queda con el ${COM*100}% y le transfiere el resto al prestador.</p>
  <div class="kpis">
   <div class="card"><div class="muted">Comisiones cobradas</div><div class="big" style="color:var(--orange)">${money(S.atos)}</div></div>
@@ -754,13 +832,28 @@ document.addEventListener("click",e=>{
  else if(t.dataset.susp){const u=U(t.dataset.susp);run(async()=>chk(await sb.from("profiles").update({suspendido:!u.susp}).eq("id",u.id)),u.susp?"Usuario reactivado":"Usuario suspendido")}
  else if(t.dataset.del){const id=t.dataset.del;if(delArm!==id){delArm=id;render();return}delArm=null;
   run(async()=>chk(await sb.rpc("admin_baja",{p_user:id})),"Usuario dado de baja")}
- else if(t.dataset.signup){openUser();$("uTipo").value=t.dataset.signup;$("uOficiosBox").hidden=t.dataset.signup!=="prestador"}
+ else if(t.dataset.signup){openUser();$("uTipo").value=t.dataset.signup;tipoCta()}
  else if(t.dataset.chat){const[pid,prid]=t.dataset.chat.split("|");openChat(pid,prid)}
  else if(t.dataset.segbuy)run(async()=>chk(await sb.rpc("verificar_paso",{p_paso:"seg"})),"Póliza contratada por Athos con el productor asociado (simulado)").then(refreshVer);
  else if(t.dataset.visok)run(async()=>chk(await sb.rpc("aceptar_visita",{p_contrato:P(t.dataset.visok).ctr.id})),"Horario confirmado. Les avisamos a los dos el día anterior.");
  else if(t.dataset.visnew)openVis(t.dataset.visnew);
  else if(t.dataset.fin)openFin(t.dataset.fin);
+ else if(t.dataset.comprar)openCom(t.dataset.comprar);
+ else if(t.dataset.calcom)openCal(t.dataset.calcom);
+ else if(t.dataset.cs){const[k,n]=t.dataset.cs.split("|");calV[k]=+n;drawCal()}
+ else if(t.dataset.cok||t.dataset.cno){const s=!!t.dataset.cok;run(async()=>chk(await sb.rpc("responder_compra",{p_compra:t.dataset.cok||t.dataset.cno,p_ok:s})),s?"Compra confirmada. El prestador ya te puede calificar.":"Compra rechazada. Le avisamos al prestador.")}
+ else if(t.dataset.apdel)run(async()=>chk(await sb.from("aportes").delete().eq("id",t.dataset.apdel)),"Aporte quitado");
+ else if(t.dataset.cerrar)run(async()=>chk(await sb.rpc("admin_cerrar_mes")),r=>`Mes cerrado. Ganó ${U(r)?.nombre||"el mejor calificado"}.`);
 });
+let comCtx=null,calCtx=null,calV={};
+function openCom(id){comCtx=id;$("fCom").reset();const u=U(id),d=S.com[id]?.descuento;$("comWho").textContent=u.nombre+(d?` · ${d}% de descuento con Athos`:"");$("dCom").showModal()}
+$("fCom").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!comCtx)return;const d=$("comDet").value.trim(),m=+$("comMonto").value;
+ if(!d||!(m>0)){e.preventDefault();toast("Completá qué compraste y el monto.");return}
+ run(async()=>chk(await sb.rpc("registrar_compra",{p_comercio:comCtx,p_detalle:d,p_monto:m})),"Listo. Cuando el comercio la confirme, lo podés calificar.")});
+function drawCal(){$("calRows").innerHTML=ASP.map(([k,l])=>`<label style="margin-bottom:0">${l}</label><div class="rate">${[1,2,3,4,5].map(i=>`<button type="button" data-cs="${k}|${i}" class="${i<=calV[k]?"on":""}" aria-label="${l}: ${i} estrellas">★</button>`).join("")}</div>`).join("")}
+function openCal(id){calCtx=S.compras.find(b=>b.id===id);calV={producto:5,atencion:5,stock:5,entrega:5};$("fCal").reset();$("calWho").textContent=`${U(calCtx.comercio_id)?.nombre||""} · ${calCtx.detalle}`;drawCal();$("dCal").showModal()}
+$("fCal").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!calCtx)return;
+ run(async()=>chk(await sb.rpc("calificar_comercio",{p_compra:calCtx.id,p_producto:calV.producto,p_atencion:calV.atencion,p_stock:calV.stock,p_entrega:calV.entrega,p_comentario:$("calTxt").value.trim()})),"Gracias. Tu calificación ya suma en el ranking.")});
 let visCtx=null;
 function openVis(pid){visCtx=P(pid);$("fVis").reset();$("visWho").textContent=visCtx.titulo;$("visWhen").min=localDT(new Date());$("visWhen").value=visCtx.ctr?.visita_at?localDT(new Date(visCtx.ctr.visita_at)):mañana10();$("dVis").showModal()}
 $("fVis").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!visCtx)return;const v=$("visWhen").value;if(!v){e.preventDefault();toast("Elegí día y hora.");return}
@@ -838,7 +931,11 @@ document.addEventListener("change",e=>{if(e.target.id==="pCat")drawQ();if(e.targ
 
 document.addEventListener("submit",e=>{
  const f=e.target;
- if(f.id==="fPed"){e.preventDefault();
+ if(f.id==="fDesc"){e.preventDefault();const d=Math.round(+$("cDesc").value);if(!(d>=0&&d<=50)){toast("El descuento va de 0 a 50%.");return}
+  run(async()=>chk(await sb.from("comercios").update({descuento:d}).eq("id",S.cur)),"Descuento actualizado")
+ }else if(f.id==="fAp"){e.preventDefault();const d=$("apDet").value.trim(),v=+$("apVal").value;if(!d)return;
+  run(async()=>chk(await sb.from("aportes").insert({comercio_id:S.cur,tipo:$("apTipo").value,detalle:d,valor:v>0?v:null})),"Gracias. Sumamos tu aporte.")
+ }else if(f.id==="fPed"){e.preventDefault();
   const tit=$("pTit").value.trim();if(!tit)return;
   if(me().susp){toast("Tu cuenta está suspendida: no podés publicar pedidos.");return}
   const miss=missing();
@@ -908,12 +1005,13 @@ function openUser(){
  $("uOficios").innerHTML=OFICIOS.map((o,i)=>`<label><input type="checkbox" value="${o}" id="uo${i}">${o}</label>`).join("");
  $("uOficiosBox").hidden=true;$("dUser").showModal();
 }
-$("uTipo").addEventListener("change",e=>$("uOficiosBox").hidden=e.target.value!=="prestador");
+function tipoCta(){const v=$("uTipo").value;$("uOficiosBox").hidden=v==="cliente";$("uOfLbl").textContent=v==="comercio"?"Rubros a los que les vendés":"Oficios que ofrecés"}
+$("uTipo").addEventListener("change",tipoCta);
 $("fUser").addEventListener("submit",e=>{
  if(e.submitter?.value!=="ok")return;
  const nombre=$("uNombre").value.trim(),tipo=$("uTipo").value,email=$("uEmail").value.trim(),password=$("uPass").value;
  const of=[...$("uOficios").querySelectorAll("input:checked")].map(i=>i.value);
- const err=!nombre?"Escribí tu nombre.":!/^\S+@\S+\.\S+$/.test(email)?"Escribí un email válido.":password.length<8?"La contraseña tiene que tener al menos 8 caracteres.":tipo==="prestador"&&!of.length?"Elegí al menos un oficio.":"";
+ const err=!nombre?"Escribí tu nombre.":!/^\S+@\S+\.\S+$/.test(email)?"Escribí un email válido.":password.length<8?"La contraseña tiene que tener al menos 8 caracteres.":tipo!=="cliente"&&!of.length?"Elegí al menos un rubro.":"";
  if(err){e.preventDefault();toast(err);return}
  let pend=false;S.view="panel";
  run(async()=>{if(S.cur)await sb.auth.signOut();const r=chk(await sb.auth.signUp({email,password,options:{data:{nombre,tipo,zona:$("uZona").value,oficios:of}}}));pend=!r.session},
