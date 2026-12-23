@@ -244,6 +244,13 @@ button.danger{background:#e8453c;color:#fff}
  <div class="row" style="margin-top:16px"><span class="sp"></span><button type="button" data-close>Cancelar</button><button class="pri" value="ok">Confirmar y liberar pago</button></div>
 </form></dialog>
 
+<dialog id="dCan"><form method="dialog" id="fCan">
+ <h2>¿Cancelar este trabajo?</h2>
+ <p>Te devolvemos el pago completo y le avisamos al prestador. El pedido se cierra.</p>
+ <p class="muted">La cancelación queda en tu historial, que ven los prestadores cuando reciben un pedido tuyo.</p>
+ <div class="row"><span class="sp"></span><button type="button" data-close>No, seguir</button><button class="pri" value="ok">Sí, cancelar</button></div>
+</form></dialog>
+
 <dialog id="dCom"><form method="dialog" id="fCom">
  <h2>Avisar una compra</h2>
  <p class="muted" id="comWho"></p>
@@ -329,8 +336,8 @@ async function pull(){
  const uid=session?.user?.id||null;S.email=session?.user?.email||"";
  const [pr,info,cp,cat,ref,fig,coms,mej]=(await Promise.all([sb.from("profiles").select("*"),sb.rpc("info_prestadores"),sb.from("calificaciones_prestador").select("contrato_id,prestador_id,estrellas,comentario"),sb.from("servicios_fijos").select("*").order("precio"),sb.rpc("precio_referencia"),sb.rpc("figura_mes"),sb.rpc("info_comercios"),sb.rpc("mejores_comercios")])).map(rows);
  S.cat=cat;S.ref=ref;S.fig=fig;S.mej=mej;S.com=Object.fromEntries(coms.map(c=>[c.id,c]));
- let ped=[],ofs=[],ctr=[],msg=[],pf=[],port=[],cc=[],ver=[],inc=[],res=[],tf=[],tu=[],bu=[],bc=[],pm=[],ap=[];
- if(uid)[ped,ofs,ctr,msg,pf,port,cc,ver,inc,res,tf,tu,bu,bc,pm,ap]=(await Promise.all([
+ let ped=[],ofs=[],ctr=[],msg=[],pf=[],port=[],cc=[],ver=[],inc=[],res=[],tf=[],tu=[],bu=[],bc=[],pm=[],ap=[],hc=[];
+ if(uid)[ped,ofs,ctr,msg,pf,port,cc,ver,inc,res,tf,tu,bu,bc,pm,ap,hc]=(await Promise.all([
   sb.from("pedidos").select("*").order("created_at"),
   sb.from("ofertas").select("*").order("created_at"),
   sb.from("contratos").select("*").order("created_at"),
@@ -346,14 +353,15 @@ async function pull(){
   sb.from("compras").select("*").order("created_at"),
   sb.from("calificaciones_comercio").select("*"),
   sb.from("premios_comercio").select("*").order("mes"),
-  sb.from("aportes").select("*").order("created_at")])).map(rows);
+  sb.from("aportes").select("*").order("created_at"),
+  sb.rpc("historial_clientes")])).map(rows);
  else port=rows(await sb.from("portfolio_fotos").select("*").eq("estado","autorizada"));
  const paths=[...pf.map(f=>f.path),...tf.map(f=>f.path),...msg.map(m=>m.foto_path).filter(Boolean),...port.map(f=>f.path)],url={};
  if(paths.length){const {data}=await sb.storage.from("fotos").createSignedUrls(paths,3600);(data||[]).forEach(d=>{if(d.signedUrl)url[d.path]=d.signedUrl})}
- const im=Object.fromEntries(info.map(i=>[i.id,i])),vm=Object.fromEntries(ver.map(v=>[v.prestador_id,v]));
+ const im=Object.fromEntries(info.map(i=>[i.id,i])),hm=Object.fromEntries(hc.map(h=>[h.id,h])),vm=Object.fromEntries(ver.map(v=>[v.prestador_id,v]));
  const users=pr.map(p=>{const v=vm[p.id],ok=!!im[p.id]?.verificado;return{id:p.id,nombre:p.nombre||"Sin nombre",tipo:p.tipo,zona:p.zona||"",oficios:p.oficios||[],susp:p.suspendido,telOk:p.telefono_verificado,
   ratings:cp.filter(c=>c.prestador_id===p.id).map(c=>c.estrellas),trabajos:im[p.id]?.trabajos||0,cal:im[p.id]?.calif!=null?+im[p.id].calif:null,ncal:im[p.id]?.ncalif||0,llave:im[p.id]?.llave||null,saldo:0,
-  aseg:!!im[p.id]?.asegurado,resp:im[p.id]?.resp_min!=null?+im[p.id].resp_min:null,cancel:im[p.id]?.cancelaciones||0,
+  aseg:!!im[p.id]?.asegurado,resp:im[p.id]?.resp_min!=null?+im[p.id].resp_min:null,cancel:im[p.id]?.cancelaciones||0,niv:im[p.id]?.nivel||0,cliN:hm[p.id]?.contratados||0,cliCan:hm[p.id]?.cancelaciones||0,
   cr:cc.filter(c=>c.cliente_id===p.id).map(c=>({n:c.estrellas,precisa:c.publicacion_precisa,trato:c.buen_trato,txt:c.comentario||""})),
   verif:v?{dni:v.dni_ok,cara:v.rostro_ok,ant:v.antecedentes_ok,mat:v.matricula_ok,seg:v.seguro_ok}:{dni:ok,cara:ok,ant:ok,mat:ok,seg:ok}}});
  const um=Object.fromEntries(users.map(u=>[u.id,u])),rm=Object.fromEntries(res.map(r=>[r.pedido_id,r]));
@@ -378,6 +386,7 @@ async function pull(){
  S.atos=lib.reduce((a,c)=>a+ +c.comision,0);
  S.compras=bu.map(b=>({...b,monto:+b.monto,comision:+b.comision,cal:bc.find(x=>x.compra_id===b.id)}));S.premios=pm;S.aportes=ap;
  S.tuercas=tu.map(t=>({clienteId:t.cliente_id,n:t.cantidad,t:Date.parse(t.created_at),titulo:ped.find(p=>p.id===ctr.find(c=>c.id===t.contrato_id)?.pedido_id)?.titulo||"Trabajo"}));
+ S.bajasCli=ctr.filter(c=>c.cancelado_por==="cliente").map(c=>({prestadorId:c.prestador_id,clienteId:c.cliente_id,titulo:ped.find(p=>p.id===c.pedido_id)?.titulo||"Trabajo"}));
  S.incidentes=inc.map(i=>({zona:i.zona,tipo:i.tipo,t:Date.parse(i.created_at),prestadorId:i.prestador_id}));
  Object.assign(S,{cur:uid&&um[uid]?uid:null,users,pedidos,err:null});
  if(S.view==="admin"&&me().tipo!=="admin")S.view="panel";
@@ -411,21 +420,22 @@ const cprec=u=>u.cr?.length?Math.round(u.cr.filter(r=>r.precisa).length/u.cr.len
 const ctrato=u=>u.cr?.length?Math.round(u.cr.filter(r=>r.trato).length/u.cr.length*100):null;
 const cscore=u=>u.cr?.length?Math.round((cavg(u)/5*.6+cprec(u)/100*.25+ctrato(u)/100*.15)*100):null;
 function cliLabel(u){const s=cscore(u);if(s===null)return`<span class="pill">Cliente nuevo</span>`;if(s>=85)return`<span class="pill g">Cliente confiable</span>`;if(s<65)return`<span class="pill o">Revisar historial</span>`;return`<span class="pill">Cliente regular</span>`}
+const canTxt=u=>u.cliCan?`<span>Canceló <b>${u.cliCan} de ${u.cliN}</b> trabajo${u.cliN===1?"":"s"} contratado${u.cliN===1?"":"s"}</span>`:"";
 function repBox(u){if(!u)return"";const s=cscore(u);
- if(s===null)return`<div class="rep">${cliLabel(u)}<span>Todavía no tiene calificaciones de prestadores.</span></div>`;
+ if(s===null)return`<div class="rep">${cliLabel(u)}<span>Todavía no tiene calificaciones de prestadores.</span>${canTxt(u)}</div>`;
  const last=u.cr.filter(r=>r.txt).slice(-1)[0];
- return`<div class="rep${s<65?" bad":""}">${cliLabel(u)}<span><span class="stars">${stars(cavg(u))}</span> ${cavg(u).toFixed(1)} de ${u.cr.length} prestador${u.cr.length>1?"es":""}</span><span>Publicaciones precisas: <b>${cprec(u)}%</b></span><span>Buen trato: <b>${ctrato(u)}%</b></span>${last?`<span style="flex-basis:100%" class="muted">Último comentario: “${esc(last.txt)}”</span>`:""}</div>`}
+ return`<div class="rep${s<65?" bad":""}">${cliLabel(u)}<span><span class="stars">${stars(cavg(u))}</span> ${cavg(u).toFixed(1)} de ${u.cr.length} prestador${u.cr.length>1?"es":""}</span><span>Publicaciones precisas: <b>${cprec(u)}%</b></span><span>Buen trato: <b>${ctrato(u)}%</b></span>${canTxt(u)}${last?`<span style="flex-basis:100%" class="muted">Último comentario: “${esc(last.txt)}”</span>`:""}</div>`}
 const needMat=u=>u.oficios?.some(o=>MATR.includes(o));
 const SEGR=["Gasista","Electricista","Albañil"],TOPE=5;
 const needSeg=u=>u.oficios?.some(o=>SEGR.includes(o));
 const rapido=u=>u.resp!=null&&u.resp<=60;
-// Niveles: de mayor a menor. Suben o bajan solos según trabajos, calificación y cancelaciones.
-const NIV=[["Gran Maestro Athos",200,4.9],["Maestro Pro",100,4.8],["Maestro",50,4.7],["Oficial Pro",20,4.5],["Oficial",5,4]];
+// Niveles: de mayor a menor. El nivel de cada uno lo guarda la base: sube con trabajos y estrellas, y baja si el promedio cae por debajo del piso.
+// [nombre, trabajos, estrellas para subir, piso para no bajar]
+const NIV=[["Gran Maestro Athos",200,4.9,4.7],["Maestro Pro",100,4.8,4.5],["Maestro",50,4.7,4.4],["Oficial Pro",20,4.5,4],["Oficial",5,4,3.5]];
 const LLAVES={plata:["Llave de Plata",100,"mayor a 4,5"],oro:["Llave de Oro",1000,"mayor a 4,6"],platino:["Llave de Platino",5000,"4,7 o más"]};
 const TUERCA=1000; // pesos pagados por cada tuerca
 const BONO=5; // empujón en el ranking para nuevos y para la Figura del mes
-const cumple=(u,i)=>u.trabajos>=NIV[i][1]&&avg(u)>=NIV[i][2]&&(i>0||(u.cancel||0)<=u.trabajos*.01);
-const nivel=u=>verOk(u)?NIV.findIndex((_,i)=>cumple(u,i)):-1;
+const nivel=u=>verOk(u)&&u.niv?NIV.length-u.niv:-1;
 const nuevo=u=>u.trabajos<5;
 const num=n=>Math.round(n).toLocaleString("es-AR"),dec=n=>n.toFixed(1).replace(".",",");
 const ICO={wrench:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M22 6.6a6 6 0 0 1-8 5.6L7.2 19a2.6 2.6 0 0 1-3.7-3.7l6.8-6.8A6 6 0 0 1 17.6 2l-3.4 3.4 2.9 2.9L20.8 5c.8.4 1.2 1 1.2 1.6z"/></svg>',
@@ -441,10 +451,11 @@ const figPill=u=>{const f=figDe(u)[0];return f?`<span class="pill fig">★ Figur
 const empuje=u=>verOk(u)&&nuevo(u)&&(!u.ncal||avg(u)>=4);
 const rep5=u=>!u.ncal&&empuje(u)?4:avg(u);
 const bono=(u,cat,zona)=>Math.max(empuje(u)?BONO:0,figDe(u,cat,zona).some(figVig)?BONO:0);
+const piso=i=>i<0?"":`Mantenés ${NIV[i][0]} mientras tu promedio no baje de ${dec(NIV[i][3])}.`;
 function progreso(u){if(!verOk(u))return"";const i=nivel(u),k=i<0?NIV.length-1:i-1;
- if(k<0)return `<div class="prog"><b>Llegaste al nivel más alto de Athos.</b><span class="muted">Se mantiene con 4,9 de calificación y casi sin cancelaciones.</span></div>`;
- const[n,t,c]=NIV[k],f=[];if(u.trabajos<t)f.push(`${num(t-u.trabajos)} trabajo${t-u.trabajos>1?"s":""} más`);if(avg(u)<c)f.push(`${dec(c)} de calificación${u.ncal?` (hoy tenés ${dec(avg(u))})`:""}`);if(!f.length)f.push("menos cancelaciones");
- return `<div class="prog"><span>Para ser <b>${n}</b> te falta: ${f.join(" y ")}.</span><div class="meter"><i style="width:${Math.min(100,Math.round(u.trabajos/t*100))}%"></i></div></div>`}
+ if(k<0)return `<div class="prog"><b>Llegaste al nivel más alto de Athos.</b><span class="muted">${piso(i)}</span></div>`;
+ const[n,t,c]=NIV[k],f=[];if(u.trabajos<t)f.push(`${num(t-u.trabajos)} trabajo${t-u.trabajos>1?"s":""} más`);if(avg(u)<c)f.push(`${dec(c)} de calificación${u.ncal?` (hoy tenés ${dec(avg(u))})`:""}`);if(!f.length)f.push("tu próxima calificación");
+ return `<div class="prog"><span>Para ser <b>${n}</b> te falta: ${f.join(" y ")}.</span><div class="meter"><i style="width:${Math.min(100,Math.round(u.trabajos/t*100))}%"></i></div>${i<0?"":`<span class="muted">${piso(i)}</span>`}</div>`}
 const tuercasDe=id=>(S.tuercas||[]).filter(t=>t.clienteId===id);
 const sumT=l=>l.reduce((a,t)=>a+t.n,0);
 const tuer=m=>Math.floor(m/TUERCA);
@@ -518,7 +529,7 @@ const FLOWS=[
   ["Compara ofertas","Recibe hasta 5 presupuestos, ordenados por reputación, precio, experiencia y rapidez de respuesta (o por precio en la subasta)."],
   ["Contrata, paga y agenda","Paga dentro de Athos y elige el día y la hora de la visita. La plata queda retenida. A los dos les llega un recordatorio el día anterior."],
   ["Confirma y califica","El prestador sube fotos del antes y el después. El cliente las mira, confirma y pone estrellas. Ahí se libera el pago y el cliente suma sus tuercas. Si el prestador cancela, se le devuelve el pago y el pedido vuelve con prioridad para otro prestador."],
-  ["También es calificado","El prestador lo califica: si la publicación era precisa y si hubo buen trato. Ese puntaje no es público: lo ven Athos y los prestadores."]]],
+  ["También es calificado","El prestador lo califica: si la publicación era precisa y si hubo buen trato. Ese puntaje no es público: lo ven Athos y los prestadores, junto con los trabajos que canceló."]]],
  ["Prestador (ofrece el servicio)",[
   ["Se registra gratis","Arma su cuenta en minutos y ya puede ver pedidos y chatear con clientes."],
   ["Se verifica en su primera oferta","Didit valida el DNI contra RENAPER y hace reconocimiento facial con prueba de vida; además sube antecedentes penales y, si el oficio lo exige (gasistas, electricistas), la matrícula se valida en el registro. Verificar recién acá evita pagar por quienes se anotan y nunca ofertan."],
@@ -560,11 +571,11 @@ function viewEsquema(){
   <p class="muted">El servicio vale $ 40.000. El prestador recibe $ 39.600 y Athos $ 400. El costo de la pasarela de pagos se suma al precio y lo paga el cliente: con un ${PASA*100}% estimado, el cliente paga $ 42.000 en total. El porcentaje real depende de la pasarela y del plazo de acreditación.</p></section>
  <section class="card stack"><h3>Niveles, llaves y premios</h3>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">
-  <div><b>Niveles del prestador</b><div class="muted">Suben o bajan según cómo trabaja.</div><table><thead><tr><th>Nivel</th><th>Trabajos</th><th>Calificación</th></tr></thead><tbody><tr><td><span class="pill lv0">Nuevo en Athos</span></td><td>Menos de 5</td><td>–</td></tr>${[...NIV].reverse().map(([n,t,c],k)=>`<tr><td><span class="pill lv lv${NIV.length-k}">${ICO.wrench}${n}</span></td><td>${t}</td><td>${dec(c)} o más${k===NIV.length-1?" y casi sin cancelaciones":""}</td></tr>`).join("")}</tbody></table></div>
+  <div><b>Niveles del prestador</b><div class="muted">Suben con trabajos y estrellas. Bajan si el promedio cae por debajo del piso de su nivel. Las cancelaciones no cuentan.</div><table><thead><tr><th>Nivel</th><th>Trabajos</th><th>Sube con</th><th>Baja si cae de</th></tr></thead><tbody><tr><td><span class="pill lv0">Nuevo en Athos</span></td><td>Menos de 5</td><td>–</td><td>–</td></tr>${[...NIV].reverse().map(([n,t,c,pi],k)=>`<tr><td><span class="pill lv lv${NIV.length-k}">${ICO.wrench}${n}</span></td><td>${t}</td><td>${dec(c)}</td><td>${dec(pi)}</td></tr>`).join("")}</tbody></table></div>
   <div><b>Llaves</b><div class="muted">Premian la trayectoria. Una vez ganadas, no se pierden.</div><table><thead><tr><th>Llave</th><th>Trabajos</th><th>Calificación</th></tr></thead><tbody>${Object.entries(LLAVES).map(([k,[,t,c]])=>`<tr><td>${llavePill(k)}</td><td>${num(t)}</td><td>${c}</td></tr>`).join("")}</tbody></table></div>
   <div class="stack"><div><b>Figura del mes</b><div class="muted">El mejor prestador de cada rubro y zona gana una orden de compra en un comercio de su rubro y un lugar destacado durante el mes siguiente. No hay sorteos: se gana por puntaje.</div></div><div><b>Tuercas para los clientes</b><div class="muted">El cliente suma 1 tuerca cada ${money(TUERCA)} que paga por Athos. Después las canjea por premios que aportan los comercios asociados. El catálogo todavía se está armando.</div></div></div>
   </div></section>
- <section class="card stack"><h3>Comercios asociados</h3><div class="kpis">${[["Se suman gratis",`Los primeros ${num(FUND)} comercios no pagan nunca. Después, Athos cobra un ${COMP*100}% por la gestión sobre lo que venden a los prestadores.`],["Dan un descuento","Lo ven solo los prestadores verificados, en los comercios de su rubro."],["Los califican","El prestador avisa la compra, el comercio la confirma y después puntúa producto, atención, stock y entrega."],["El mejor recupera su gestión","El mejor proveedor de cada mes tiene a favor, para el mes siguiente, todo lo que pagó de gestión."],["Aportan premios","Al menos una orden de compra y un premio adicional por año, más productos o vouchers para el catálogo de tuercas."]].map(([a,b])=>`<div><b>${a}</b><div class="muted">${b}</div></div>`).join("")}</div></section>
+ <section class="card stack"><h3>Comercios asociados</h3><div class="kpis">${[["Se suman gratis",`Los primeros ${num(FUND)} comercios no pagan nunca. Después, Athos cobra un ${COMP*100}% por la gestión sobre lo que venden a los prestadores.`],["Dan un descuento","Lo ven solo los prestadores verificados, en los comercios de su rubro."],["Los califican","El prestador avisa la compra, el comercio la confirma y después puntúa producto, atención, stock y entrega."],["El mejor recupera su gestión","El mejor proveedor de cada mes, con 4 estrellas o más y compras de al menos dos prestadores distintos, tiene a favor, para el mes siguiente, todo lo que pagó de gestión."],["Aportan premios","Al menos una orden de compra y un premio adicional por año, más productos o vouchers para el catálogo de tuercas."]].map(([a,b])=>`<div><b>${a}</b><div class="muted">${b}</div></div>`).join("")}</div></section>
  <section class="card"><h3>Seguridad</h3><div class="kpis" style="margin-top:12px">${SEG.map(([a,b])=>`<div><b>${a}</b><div class="muted">${b}</div></div>`).join("")}</div></section>
  </div>`;
 }
@@ -631,6 +642,8 @@ function pedidoCliente(p){
   body=`<div class="rep bad"><span>Athos está revisando este pedido antes de mostrarlo a los prestadores. Suele tardar unos minutos.</span></div>`;
  }else if(p.estado==="rechazado"){
   body=`<div class="rep bad"><span>Este pedido no se publicó porque no pasó los controles de seguridad. Escribinos si creés que es un error.</span></div>`;
+ }else if(p.estado==="cancelado"){
+  body=`<div class="rep"><span>Este pedido se canceló. Si habías pagado, te devolvimos el pago completo.</span></div>`;
  }else if(p.estado==="abierto"){
   const r=ranked(p);
   body=(p.reemplazo?`<div class="rep bad"><span><b>Reemplazo garantizado:</b> el prestador canceló y te devolvimos el pago. Tu pedido volvió a publicarse con prioridad para que lo tome otro.</span></div>`:"")+(p.modo==="fijo"?`<div class="rep"><span>Precio fijo <b>${money(p.precioFijo)}</b>${p.servicio?` · ${esc(p.servicio.nombre)}`:""}. El primer prestador verificado que lo tome queda asignado y te propone el horario.</span></div>`:r.length?`<p class="muted">${r.length} de ${TOPE} ofertas, ${p.modo==="subasta"?"de menor a mayor precio (subasta abierta 24 h).":"ordenadas por Athos según reputación, precio, experiencia y rapidez de respuesta."}</p>`+r.map((o,i)=>offerRow(p,o,i===0)).join("")
@@ -638,7 +651,7 @@ function pedidoCliente(p){
  }else{
   const o=p.ofertas.find(x=>x.id===p.elegida),pr=U(o.prestadorId);
   body=`<div class="offer"><div class="av" style="background:${avc(pr.id)}">${esc(ini(pr.nombre))}</div><div><b>${esc(pr.nombre)}</b><div class="muted">${esc(o.tipo)} · pagado con ${esc(p.pago.metodo)}</div></div><div class="price">${money(o.precio)}</div>
-  <div class="act">${p.estado==="pagado"?`<span class="muted">${p.ctr.terminado_prestador?"El prestador marcó el trabajo como terminado. Mirá las fotos y confirmá para liberar el pago.":p.confProv?"El prestador confirmó el trabajo. Cuando termine, sube fotos del antes y el después.":"Esperando que el prestador confirme. Si cancela, te devolvemos el pago y buscamos un reemplazo con prioridad."}</span><span class="sp"></span>${p.ctr.terminado_prestador?`<button class="blue" data-done="${p.id}">Confirmar trabajo terminado</button>`:""}`:`<span class="muted">Calificaste con <span class="stars">${stars(p.calif)}</span>. Pago liberado al prestador.</span>`}</div></div>`;
+  <div class="act">${p.estado==="pagado"?`<span class="muted">${p.ctr.terminado_prestador?"El prestador marcó el trabajo como terminado. Mirá las fotos y confirmá para liberar el pago.":p.confProv?"El prestador confirmó el trabajo. Cuando termine, sube fotos del antes y el después.":"Esperando que el prestador confirme. Si cancela, te devolvemos el pago y buscamos un reemplazo con prioridad."}</span><span class="sp"></span>${p.ctr.terminado_prestador?`<button class="blue" data-done="${p.id}">Confirmar trabajo terminado</button>`:`<button data-ccancel="${p.id}">Cancelar trabajo</button>`}`:`<span class="muted">Calificaste con <span class="stars">${stars(p.calif)}</span>. Pago liberado al prestador.</span>`}</div></div>`;
  }
  if(p.estado==="pagado")body+=agendaBox(p,"c")+abFotos(p);
  if(p.estado==="terminado")body+=abFotos(p);
@@ -673,6 +686,7 @@ function viewPrestador(){
   <div class="chips">${verPill(u)}${sellos(u)}</div>${u.resp!=null?`<div class="muted">${respTxt(u.resp)}. Responder en menos de una hora te da el sello ⚡ Al toque.</div>`:""}${progreso(u)}
   <div class="kpis"><div><div class="muted">Saldo cobrado</div><div class="big">${money(u.saldo)}</div></div><div><div class="muted">Trabajos</div><div class="big">${num(u.trabajos)}</div></div></div>
   <p class="muted">Athos cobra una comisión del ${COM*100}% sobre cada trabajo pagado. Se descuenta sola al liberar el pago.</p>
+  ${(S.bajasCli||[]).filter(b=>b.prestadorId===u.id).map(b=>`<div class="rep"><span><b>${esc(U(b.clienteId)?.nombre||"El cliente")} canceló “${esc(b.titulo)}”.</b> No te resta puntos ni cuenta como cancelación tuya.</span></div>`).join("")}
   ${mios.length?`<h3>Mis trabajos</h3>`+mios.map(p=>{const o=p.ofertas.find(x=>x.id===p.elegida);return `<div class="row"><span>${esc(p.titulo)}</span><span class="sp"></span>${p.estado==="pagado"?(p.ctr.terminado_prestador?`<span class="pill">Esperando que el cliente confirme</span>`:p.confProv?`<span class="pill o">Confirmado · a realizar</span><button data-pcancel="${p.id}">Cancelar</button><button class="blue" data-fin="${p.id}">Subir fotos y terminar</button><button class="link" data-inc="${p.id}">Reportar problema</button>`:`<span class="pill o">¡Te contrataron!</span><button data-pcancel="${p.id}">Cancelar</button><button class="blue" data-pconf="${p.id}">Confirmar trabajo y horario</button>`)+`<div style="flex-basis:100%">${agendaBox(p,"p")}</div>`:`<span class="pill g">Cobrado ${money(o.precio*(1-COM))}</span>${p.califCliente?`<span class="muted">Calificaste al cliente: <span class="stars">${stars(p.califCliente)}</span></span>`:`<button class="blue" data-ratecli="${p.id}">Calificar al cliente</button>`}${!p.port?`<button data-port="${p.id}">Subir fotos del trabajo</button>`:p.port.st==="pend"?`<span class="pill">Fotos: esperando permiso del cliente</span>`:p.port.st==="ok"?`<span class="pill g">Fotos publicadas en tu perfil</span>`:`<span class="pill o">El cliente no autorizó las fotos</span>`}`}</div>`}).join(""):""}
   ${gallery(u).length?`<h3>Trabajos realizados</h3><p class="muted" style="margin:0">Fotos que tus clientes autorizaron mostrar.</p>${thumbs(gallery(u))}`:""}
  </section>
@@ -754,7 +768,7 @@ function figuras(){const g={};(S.fig||[]).forEach(f=>{const u=U(f.prestador_id);
  return `<section class="card stack"><h3>Figuras de ${mesTxt(l[0].f.mes)}</h3><p class="muted" style="margin:0">El mejor puntaje del mes en cada rubro y zona. Se lleva una orden de compra en un comercio de su rubro y un lugar destacado en Athos durante el mes siguiente.</p>
  <div class="figs">${l.map(({u,f,z})=>`<div><div class="av" style="background:${avc(u.id)}">${esc(ini(u.nombre))}</div><div><b>${esc(u.nombre)}</b><div class="muted">${esc(f.rubro)} en ${esc(y(z))}</div></div></div>`).join("")}</div></section>`}
 function viewRanking(){
- return `<div class="stack"><h2>Ranking de prestadores</h2><p class="muted">Puntaje Athos = 60% calificación promedio de los clientes + 25% trabajos realizados + 15% rapidez de respuesta. Cada cancelación resta 5 puntos. Quien recién empieza y la Figura del mes suman ${BONO} puntos.</p>
+ return `<div class="stack"><h2>Ranking de prestadores</h2><p class="muted">Puntaje Athos = 60% calificación promedio de los clientes + 25% trabajos realizados + 15% rapidez de respuesta. Cada cancelación del prestador resta 5 puntos; las del cliente no. Quien recién empieza y la Figura del mes suman ${BONO} puntos.</p>
  ${figuras()}
  ${OFICIOS.map(of=>{const l=S.users.filter(u=>u.tipo==="prestador"&&u.oficios.includes(of)).sort((a,b)=>provScore(b,of)-provScore(a,of)||b.trabajos-a.trabajos);
   if(!l.length)return"";
@@ -793,8 +807,8 @@ function viewAdmin(){
  </div>
  <section class="card"><h3>Movimientos</h3><p class="muted">Los últimos 15 pagos liberados.</p>${S.movs.length?`<table class="stack2"><thead><tr><th>Fecha</th><th>Trabajo</th><th>Prestador</th><th>Monto</th><th>Comisión Athos</th></tr></thead><tbody>${S.movs.slice(-15).reverse().map(m=>`<tr><td>${esc(m.fecha)}</td><td>${esc(m.titulo)}</td><td>${esc(m.prestador)}</td><td>${money(m.monto)}</td><td><b>${money(m.comision)}</b></td></tr>`).join("")}</tbody></table>`:`<div class="empty">Todavía no hay trabajos terminados. Contratá una oferta como cliente y confirmala para ver la comisión acá.</div>`}</section>
  <section class="card"><h3>Reputación de clientes</h3><p class="muted">Uso interno. La ven Athos y los prestadores cuando reciben un pedido; los clientes no ven su puntaje ni el de otros. Puntaje = 60% estrellas + 25% publicaciones precisas + 15% buen trato.</p>
- <table class="stack2"><thead><tr><th>Cliente</th><th>Calificación</th><th>Precisas</th><th>Buen trato</th><th>Tuercas</th><th>Estado</th></tr></thead><tbody>
- ${S.users.filter(u=>u.tipo==="cliente").sort((a,b)=>(cscore(b)??101)-(cscore(a)??101)).map(u=>`<tr><td>${esc(u.nombre)}<div class="muted">${u.cr.length} calificaciones · puntaje ${cscore(u)??"–"}</div></td><td><span class="stars">${stars(cavg(u))}</span> ${u.cr.length?cavg(u).toFixed(1):"–"}</td><td>${cprec(u)??"–"}${u.cr.length?"%":""}</td><td>${ctrato(u)??"–"}${u.cr.length?"%":""}</td><td>${num(sumT(tuercasDe(u.id)))}</td><td>${cliLabel(u)}</td></tr>`).join("")}
+ <table class="stack2"><thead><tr><th>Cliente</th><th>Calificación</th><th>Precisas</th><th>Buen trato</th><th>Canceló</th><th>Tuercas</th><th>Estado</th></tr></thead><tbody>
+ ${S.users.filter(u=>u.tipo==="cliente").sort((a,b)=>(cscore(b)??101)-(cscore(a)??101)).map(u=>`<tr><td>${esc(u.nombre)}<div class="muted">${u.cr.length} calificaciones · puntaje ${cscore(u)??"–"}</div></td><td><span class="stars">${stars(cavg(u))}</span> ${u.cr.length?cavg(u).toFixed(1):"–"}</td><td>${cprec(u)??"–"}${u.cr.length?"%":""}</td><td>${ctrato(u)??"–"}${u.cr.length?"%":""}</td><td>${u.cliN?`${u.cliCan} de ${u.cliN}`:"–"}</td><td>${num(sumT(tuercasDe(u.id)))}</td><td>${cliLabel(u)}</td></tr>`).join("")}
  </tbody></table></section>
  </div>`;
 }
@@ -827,6 +841,7 @@ document.addEventListener("click",e=>{
   run(async()=>chk(await sb.from("portfolio_fotos").update({estado:"rechazada"}).eq("contrato_id",p.ctr.id)),t.dataset.portno?"No autorizaste las fotos. No se publican.":"Permiso quitado. Las fotos ya no se muestran.")}
  else if(t.dataset.pconf)run(async()=>chk(await sb.rpc("prestador_confirmar",{p_contrato:P(t.dataset.pconf).ctr.id})),"Confirmaste el trabajo. El cliente ya lo ve.");
  else if(t.dataset.pcancel)run(async()=>chk(await sb.rpc("anular_contrato",{p_contrato:P(t.dataset.pcancel).ctr.id})),"Cancelaste. Le devolvimos el pago al cliente y el pedido vuelve a recibir ofertas.");
+ else if(t.dataset.ccancel){canCtx=t.dataset.ccancel;$("dCan").showModal()}
  else if(t.dataset.refund)run(async()=>chk(await sb.rpc("anular_contrato",{p_contrato:P(t.dataset.refund).ctr.id})),"Pago devuelto al cliente");
  else if(t.dataset.release)run(async()=>chk(await sb.rpc("admin_liberar",{p_contrato:P(t.dataset.release).ctr.id})),"Pago liberado al prestador por el operador");
  else if(t.dataset.susp){const u=U(t.dataset.susp);run(async()=>chk(await sb.from("profiles").update({suspendido:!u.susp}).eq("id",u.id)),u.susp?"Usuario reactivado":"Usuario suspendido")}
@@ -845,6 +860,9 @@ document.addEventListener("click",e=>{
  else if(t.dataset.apdel)run(async()=>chk(await sb.from("aportes").delete().eq("id",t.dataset.apdel)),"Aporte quitado");
  else if(t.dataset.cerrar)run(async()=>chk(await sb.rpc("admin_cerrar_mes")),r=>`Mes cerrado. Ganó ${U(r)?.nombre||"el mejor calificado"}.`);
 });
+let canCtx=null;
+$("fCan").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!canCtx)return;
+ run(async()=>chk(await sb.rpc("cliente_cancelar",{p_contrato:P(canCtx).ctr.id})),"Cancelaste el trabajo. Te devolvemos el pago completo.")});
 let comCtx=null,calCtx=null,calV={};
 function openCom(id){comCtx=id;$("fCom").reset();const u=U(id),d=S.com[id]?.descuento;$("comWho").textContent=u.nombre+(d?` · ${d}% de descuento con Athos`:"");$("dCom").showModal()}
 $("fCom").addEventListener("submit",e=>{if(e.submitter?.value!=="ok"||!comCtx)return;const d=$("comDet").value.trim(),m=+$("comMonto").value;
